@@ -1,18 +1,23 @@
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from audit_linked_chain import FILES, manifest, sha, terms
 
 
 class Sequence(unittest.TestCase):
     def test_terms(self):
-        rows = [f"TERM {key} 8192 8192 -" for key in ("down", "left", "right")] + ["EXIT 0"]
+        rows = [f"TERM {key} 8192 8192 -" for key in ("down", "left", "right")] + [
+            "EXIT 0"
+        ]
         terms(rows)
         for bad in (
-            rows[1:], [rows[0], *rows], rows[::-1],
+            rows[1:],
+            [rows[0], *rows],
+            rows[::-1],
             [rows[0].replace("8192", "8191", 1), *rows[1:]],
-            ["EXIT 1", *rows], ["Traceback (most recent call last)", *rows],
+            ["EXIT 1", *rows],
+            ["Traceback (most recent call last)", *rows],
         ):
             with self.assertRaises(ValueError):
                 terms(bad)

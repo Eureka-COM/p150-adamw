@@ -4,10 +4,9 @@ import argparse
 from pathlib import Path
 
 import torch
-from safetensors.torch import load_file
-
 from audit_linked import verify_step
 from audit_live import check, filtered, sha, state_hash
+from safetensors.torch import load_file
 
 FOUR = "7f7cff0d44b080cb59f91bcf3b31df667f6dfa235a1bccc421def831905aa559"
 FILES = {"raw.log"} | {
@@ -40,7 +39,10 @@ def terms(lines):
 def audit(folder, previous, end):
     check(5 <= end <= 100, "requested range")
     expected = FOUR
-    events = [line.split(" ", 1)[1] for line in (folder / "progress.log").read_text().splitlines()]
+    events = [
+        line.split(" ", 1)[1]
+        for line in (folder / "progress.log").read_text().splitlines()
+    ]
     # An unfinished next step has no COMPLETE marker and is never counted here.
     check(events[0] == "START 5 100", "start")
     pairs = filtered(events, ("BEGIN ", "COMPLETE ", "FAILED ", "EXIT "))
@@ -54,7 +56,8 @@ def audit(folder, previous, end):
         stamp = state_hash(load_file(previous))
         i = 2 * (n - 5)
         check(
-            pairs[i:i + 2] == [f"BEGIN {n} {expected}", f"COMPLETE {n} STATE {n} {stamp}"],
+            pairs[i : i + 2]
+            == [f"BEGIN {n} {expected}", f"COMPLETE {n} STATE {n} {stamp}"],
             "progress",
         )
         expected = sha(previous)
