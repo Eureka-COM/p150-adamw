@@ -26,6 +26,7 @@ if __name__ == "__main__":
     cli.add_argument("out", type=Path)
     cli.add_argument("n", type=int)
     cli.add_argument("--device-mask", action="store_true")
+    cli.add_argument("--device-projection", action="store_true")
     args = cli.parse_args()
     bound(args.previous, args.n)
     dst = args.out / f"step{args.n}"
@@ -41,6 +42,7 @@ if __name__ == "__main__":
             device_power=Power(rt.device),
             device_shift=True,
             device_mask=args.device_mask,
+            device_projection=args.device_projection,
         )
     finally:
         rt.close()

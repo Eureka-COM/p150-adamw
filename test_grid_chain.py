@@ -159,3 +159,32 @@ class TestGrid(unittest.TestCase):
                 for replacement in ([], [line, line], [" " + line]):
                     with self.assertRaises(ValueError):
                         audit(masked[:i] + replacement + masked[i + 1 :], mask=True)
+
+
+class TestProjection(unittest.TestCase):
+    def test_route(self):
+        from audit_grid_chain import verify_projection
+
+        rows = [
+            "PROJECTION SPLIT 1",
+            "EXP GRID 128",
+            "KEY short.packed 8192 8192 -",
+            "KEY long.packed 8192 8192 -",
+            "PROJECTION MERGE 1",
+            "FF core.bridge 16384 16384 -",
+            "PROJECTION CONSUME 1",
+            "POWER REVERSE 1",
+            "BANDWIDTH DEVICE 1 8",
+            "FF dbandwidth_bias 8 8 -",
+            "FF dbandwidth_scale 8 8 -",
+            "FF dbandwidth_exponent 8 8 -",
+        ]
+        verify_projection(rows, 1)
+        for i in range(len(rows)):
+            for replacement in [[], [rows[i], rows[i]], [" " + rows[i]]]:
+                with self.assertRaises(ValueError):
+                    verify_projection(rows[:i] + replacement + rows[i + 1 :], 1)
+        with self.assertRaises(ValueError):
+            verify_projection(rows, 2)
+        with self.assertRaises(ValueError):
+            verify_projection(rows[::-1], 1)

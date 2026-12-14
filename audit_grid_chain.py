@@ -11,6 +11,35 @@ from audit_linked import verify_step
 from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
 
 
+def verify_projection(rows, n):
+    expected = [
+        f"PROJECTION SPLIT {n}",
+        "EXP GRID 128",
+        "KEY short.packed 8192 8192 -",
+        "KEY long.packed 8192 8192 -",
+        f"PROJECTION MERGE {n}",
+        "FF core.bridge 16384 16384 -",
+        f"PROJECTION CONSUME {n}",
+        f"POWER REVERSE {n}",
+        "BANDWIDTH DEVICE 1 8",
+        *[f"FF dbandwidth_{k} 8 8 -" for k in ("bias", "scale", "exponent")],
+    ]
+    tags = (
+        "PROJECTION",
+        "KEY short.packed",
+        "KEY long.packed",
+        "FF core.bridge",
+        "POWER REVERSE",
+        "BANDWIDTH",
+        "FF dbandwidth",
+        "EXP GRID",
+    )
+    check(
+        [r for r in rows if r.lstrip().startswith(tags)] == expected,
+        "packed projection order",
+    )
+
+
 def sections(
     lines,
     count,
@@ -20,6 +49,7 @@ def sections(
     device_power=False,
     device_shift=False,
     device_mask=False,
+    device_projection=False,
 ):
     check(1 <= count <= 100, "range")
     check(filtered(lines, "TARGET ") == ["TARGET 1chip [0]"], "route")
@@ -81,6 +111,12 @@ def sections(
     check(not device_power or device_root, "power requires root")
 
     check(not device_shift or device_power, "shift requires power")
+    check(not device_projection or device_mask, "projected route needs masks")
+    check(
+        sum(r.lstrip().startswith("PROJECTION") for r in lines)
+        == (3 * count if device_projection else 0),
+        "projection count",
+    )
     check(not device_mask or device_shift, "mask needs shift")
     check(
         len([l for l in lines if l.lstrip().startswith("VISIBILITY")])
@@ -135,6 +171,8 @@ def sections(
     for n in range(1, count + 1):
         end = lines.index(f"DONE LINKED {n}") + 1
         part = lines[start:end]
+        if device_projection:
+            verify_projection(part, n)
         if device_mask:
             wanted = [
                 "VISIBILITY counts 512",
@@ -234,6 +272,7 @@ def audit(
     device_power=False,
     device_shift=False,
     device_mask=False,
+    device_projection=False,
 ):
     earlier = base / "series19/records/1/g319-effect1-130159/result.safetensors"
     check(
@@ -258,6 +297,7 @@ def audit(
         device_power=device_power,
         device_shift=device_shift,
         device_mask=device_mask,
+        device_projection=device_projection,
     ):
         path = folder / f"step{n}"
         verify_step(part, path, n, previous, expected)
@@ -294,6 +334,7 @@ if __name__ == "__main__":
     p.add_argument("--device-power", action="store_true")
     p.add_argument("--device-shift", action="store_true")
     p.add_argument("--device-mask", action="store_true")
+    p.add_argument("--device-projection", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -305,4 +346,5 @@ if __name__ == "__main__":
         device_power=args.device_power,
         device_shift=args.device_shift,
         device_mask=args.device_mask,
+        device_projection=args.device_projection,
     )

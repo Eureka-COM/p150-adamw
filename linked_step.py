@@ -49,7 +49,10 @@ def run(
     device_power=None,
     device_shift=False,
     device_mask=False,
+    device_projection=False,
 ):
+    if device_projection and not (device_mask and device_shift):
+        raise ValueError("device projection needs mask and shift")
     if device_mask and device_power is None:
         raise ValueError("device mask needs power")
     state = resume(previous, n)
@@ -64,8 +67,16 @@ def run(
         factors = for_model(rt, device_power, layers[0], ctx, device_mask=device_mask)
         print("POWER FORWARD", n, flush=True)
     shifts = {} if device_shift else None
+    core_cache = {} if device_projection else None
     cores, window = memory(
-        rt, make, n, cache=cache, retain_scan=True, factors=factors, shifts=shifts
+        rt,
+        make,
+        n,
+        cache=cache,
+        retain_scan=True,
+        factors=factors,
+        shifts=shifts,
+        core_cache=core_cache,
     )
     resident = combine(rt, cache)
     # Retain the original device tensor rather than the reconstructed pair.
@@ -73,6 +84,8 @@ def run(
     fields = validate(rt, resident, capture(n, factory=make), "produce")
     save(folder / "forward.safetensors", dict(cores=cores, **fields))
     front_values = resident if factors is None else dict(resident, gain=factors.gain)
+    if core_cache is not None:
+        front_values = dict(front_values, cores=core_cache["cores"])
     first = front(rt, n, make, cores=cores, resident=front_values)
     save(folder / "front.safetensors", first)
     backward(

@@ -24,6 +24,7 @@ def run(
     retain_scan=False,
     factors=None,
     shifts=None,
+    core_cache=None,
 ):
     net, ctx, x = make(None)
     layer = net[0]
@@ -41,6 +42,14 @@ def run(
         "input.projection",
         mac=lambda a, b, c: refined_mac(tt, a, b, c),
     )
+    projected = None
+    if core_cache is not None:
+        if core_cache or not retain_scan or shifts is None:
+            raise ValueError("missing projection route")
+        from device_projection import split
+
+        projected = split(rt, result, spans)
+        print("PROJECTION SPLIT", number, flush=True)
     parts = unpack(rt.chips(result), spans, 1, names)
     for name, v in parts.items():
         require(name, v.squeeze(1), torch.nn.functional.linear(gold, names[name]))
@@ -56,7 +65,7 @@ def run(
         ):
             raise ValueError("one-chip scan layout")
         x = torch.cat([parts[m.scope + ".proj_kf"] for m in memories], dim=1)
-        window = forward(rt, x)
+        window = forward(rt, x, projected=projected)
         print("WINDOW FORWARD", digest(x), flush=True)
     for index, mem in enumerate(memories):
         kf, vg = (
@@ -78,28 +87,29 @@ def run(
             if retain_scan
             else None
         )
-        cores.append(
-            rt.chips(
-                memory(
-                    rt,
-                    mem,
-                    ctx,
-                    kf,
-                    vg,
-                    device_read=device_read,
-                    cache=fields,
-                    scan_state=scan_state,
-                    shifts=shifts,
-                    visibility=factors.visibility.branch(rt, index)
-                    if factors is not None and factors.visibility is not None
-                    else None,
-                    head_pair=factors.branch(rt, index)
-                    if factors is not None
-                    else None,
-                )
-            )
+        core = memory(
+            rt,
+            mem,
+            ctx,
+            kf,
+            vg,
+            device_read=device_read,
+            cache=fields,
+            scan_state=scan_state,
+            shifts=shifts,
+            visibility=factors.visibility.branch(rt, index)
+            if factors is not None and factors.visibility is not None
+            else None,
+            head_pair=factors.branch(rt, index) if factors is not None else None,
+            projected=None if projected is None else projected.branch(rt, index),
         )
-    combined = torch.cat(cores, 1)
+        cores.append(core)
+    if projected is None:
+        combined = torch.cat([rt.chips(v) for v in cores], 1)
+    else:
+        core_cache["cores"] = tt.concat(cores, dim=1)
+        combined = rt.chips(core_cache["cores"]).contiguous()
+        print("PROJECTION MERGE", number, flush=True)
     print("UPDATED_CORE", number, digest(combined), flush=True)
     return (combined, window) if retain_scan else combined
 

@@ -13,6 +13,7 @@ if __name__ == "__main__":
     p.add_argument("--device-power", action="store_true")
     p.add_argument("--device-shift", action="store_true")
     p.add_argument("--device-mask", action="store_true")
+    p.add_argument("--device-projection", action="store_true")
     args = p.parse_args()
     if args.device_shift and not args.device_power:
         p.error("device shift requires device power")
@@ -45,6 +46,7 @@ if __name__ == "__main__":
                 device_power=power,
                 device_shift=args.device_shift,
                 device_mask=args.device_mask,
+                device_projection=args.device_projection,
             )
             previous = folder / "result.safetensors"
     finally:
