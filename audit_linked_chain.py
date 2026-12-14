@@ -4,9 +4,10 @@ import argparse
 from pathlib import Path
 
 import torch
+from safetensors.torch import load_file
+
 from audit_linked import verify_step
 from audit_live import check, filtered, sha, state_hash
-from safetensors.torch import load_file
 
 FOUR = "7f7cff0d44b080cb59f91bcf3b31df667f6dfa235a1bccc421def831905aa559"
 FILES = {"raw.log"} | {
@@ -36,8 +37,24 @@ def terms(lines):
     check(not any("Traceback (most recent call last)" in l for l in lines), "exception")
 
 
+def witness(lines, n, stamp, reference):
+    # The optimizer-only record and the CPU-only record have separate origins.
+    check(2 <= n <= 100 and len(reference) == 200, "CPU range")
+    match, state = reference[2 * n - 2 : 2 * n]
+    check(
+        match.startswith(f"MATCH {n} ")
+        and filtered(lines, "MATCH ") == [reference[2 * n - 4], match],
+        "CPU match",
+    )
+    check(
+        state == f"STATE {n} {stamp}" and filtered(lines, "STATE ") == [state],
+        "CPU state",
+    )
+
+
 def audit(folder, previous, end):
     check(5 <= end <= 100, "requested range")
+    reference = Path(__file__).with_name("cpu22.log").read_text().splitlines()
     expected = FOUR
     events = [
         line.split(" ", 1)[1]
@@ -54,6 +71,7 @@ def audit(folder, previous, end):
         verify_step(lines, path, n, previous, expected)
         previous = path / "result.safetensors"
         stamp = state_hash(load_file(previous))
+        witness(lines, n, stamp, reference)
         i = 2 * (n - 5)
         check(
             pairs[i : i + 2]
