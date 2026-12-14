@@ -99,3 +99,40 @@ class TestGrid(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 list(sections(part, 1, False))
+
+    def test_shift(self):
+        from audit_shift import markers
+
+        def audit(lines, enabled=True):
+            return list(
+                sections(
+                    lines,
+                    1,
+                    True,
+                    device_root=True,
+                    device_power=True,
+                    device_shift=enabled,
+                )
+            )
+
+        lines = ["TARGET 1chip [0]"] + markers(1)
+        i = lines.index("EXP GRID 128") + 1
+        lines[i:i] = ["DOT scan.forward 32 32", "WINDOW FORWARD " + "a" * 64]
+        i = lines.index("DEVICE LOSS 1")
+        lines[i:i] = [
+            "DOT scan.du 32 32",
+            "DOT scan.da 32 32",
+            "FF dlog 768 768 -",
+            "WINDOW REVERSE",
+        ]
+        lines[-1:-1] = ["MATCH 1", "DONE LIVE UPDATE 1"]
+        self.assertEqual(len(audit(lines)), 1)
+        with self.assertRaises(ValueError):
+            audit(lines, False)
+        for i, line in enumerate(lines):
+            if line.startswith(
+                ("SHIFT ", "EXACT shift.", "FF dnext ", "FF dxv ", "FF dvalue_interp ")
+            ):
+                for altered in ([], [" " + line], [line, line], [line + " changed"]):
+                    with self.assertRaises(ValueError):
+                        audit(lines[:i] + altered + lines[i + 1 :])

@@ -11,7 +11,10 @@ if __name__ == "__main__":
     p.add_argument("--steps", type=int, choices=range(1, 101), default=3)
     p.add_argument("--device-root", action="store_true")
     p.add_argument("--device-power", action="store_true")
+    p.add_argument("--device-shift", action="store_true")
     args = p.parse_args()
+    if args.device_shift and not args.device_power:
+        p.error("device shift requires device power")
     rt = open_device()
     try:
         root = None
@@ -30,7 +33,15 @@ if __name__ == "__main__":
         for n in range(1, args.steps + 1):
             folder = args.out / f"step{n}"
             folder.mkdir()
-            run(rt, n, previous, folder, device_root=root, device_power=power)
+            run(
+                rt,
+                n,
+                previous,
+                folder,
+                device_root=root,
+                device_power=power,
+                device_shift=args.device_shift,
+            )
             previous = folder / "result.safetensors"
     finally:
         rt.close()

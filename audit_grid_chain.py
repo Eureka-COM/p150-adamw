@@ -11,7 +11,9 @@ from audit_linked import verify_step
 from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
 
 
-def sections(lines, count, prefix, *, device_root=False, device_power=False):
+def sections(
+    lines, count, prefix, *, device_root=False, device_power=False, device_shift=False
+):
     check(1 <= count <= 100, "range")
     check(filtered(lines, "TARGET ") == ["TARGET 1chip [0]"], "route")
     check(
@@ -70,6 +72,37 @@ def sections(lines, count, prefix, *, device_root=False, device_power=False):
         "root comparisons",
     )
     check(not device_power or device_root, "power requires root")
+
+    check(not device_shift or device_power, "shift requires power")
+    tags = ("SHIFT ", "EXACT shift.", "FF dnext ", "FF dxv ", "FF dvalue_interp ")
+    if device_shift:
+        from audit_shift import markers
+
+        expected = [event for n in range(1, count + 1) for event in markers(n)]
+        tracked = tags + (
+            "BEGIN LINKED ",
+            "DONE LINKED ",
+            "POWER ",
+            "EXP ",
+            "DEVICE LOSS ",
+            "EXACT profile.",
+            "DEVICE ROOT ",
+            "KEY short.beta ",
+            "KEY long.beta ",
+            "KEY short.gain ",
+            "KEY long.gain ",
+        )
+        check(
+            [line for line in lines if line.lstrip().startswith(tracked)] == expected,
+            "shift order",
+        )
+    else:
+        check(
+            not any(
+                line.lstrip().startswith(("SHIFT ", "EXACT shift.")) for line in lines
+            ),
+            "unexpected shift",
+        )
 
     def power_events(seq):
         return [
@@ -156,7 +189,16 @@ def sections(lines, count, prefix, *, device_root=False, device_power=False):
         start = end
 
 
-def audit(folder, base, count, prefix=False, *, device_root=False, device_power=False):
+def audit(
+    folder,
+    base,
+    count,
+    prefix=False,
+    *,
+    device_root=False,
+    device_power=False,
+    device_shift=False,
+):
     earlier = base / "series19/records/1/g319-effect1-130159/result.safetensors"
     check(
         sha(earlier)
@@ -173,7 +215,12 @@ def audit(folder, base, count, prefix=False, *, device_root=False, device_power=
     lines = (folder / "raw.log").read_text().splitlines()
     previous = expected = None
     for n, part in sections(
-        lines, count, prefix, device_root=device_root, device_power=device_power
+        lines,
+        count,
+        prefix,
+        device_root=device_root,
+        device_power=device_power,
+        device_shift=device_shift,
     ):
         path = folder / f"step{n}"
         verify_step(part, path, n, previous, expected)
@@ -208,6 +255,7 @@ if __name__ == "__main__":
     p.add_argument("--prefix", action="store_true")
     p.add_argument("--device-root", action="store_true")
     p.add_argument("--device-power", action="store_true")
+    p.add_argument("--device-shift", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -217,4 +265,5 @@ if __name__ == "__main__":
         args.prefix,
         device_root=args.device_root,
         device_power=args.device_power,
+        device_shift=args.device_shift,
     )
