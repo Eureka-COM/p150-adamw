@@ -1,0 +1,8 @@
+VERIFIED g351-train-235054 193 9 2529
+VERIFIED g351-sqrt-235314 149 5 2333
+INDEX feed_forward.w2.weight 7125
+MATCH G3 700 81628900 FP32 words bytewise
+MATCH REPLAY 100 gradient and 300 state digests, 59992800 state words
+VERIFIED 255 ranges, 2139095040 nonnegative finite patterns, plus negative zero
+PASS CUDA only
+EXIT 0

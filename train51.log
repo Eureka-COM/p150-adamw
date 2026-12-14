@@ -1,0 +1,236 @@
+BUILD Mon Dec 14 23:50:54 UTC 2026
+END BUILD Mon Dec 14 23:50:59 UTC 2026
+SAMPLE 1 1659 32607
+RUNTIME 2.14.1+cu130 13.0 NVIDIA GeForce RTX 5090
+INPUT 97adb1fea822b550d4b44608c6751c3010c6e84501ac190443b12cb2dccded66 a4e458e397aa311fe703dceff764cc39e1b015e73cc6626f6189883773078682
+SAMPLE 1 2273 32607
+ARITH 1 0 0 0 0 0
+SPLIT 1 3934 0 0
+STEP 1 f.attention f.ffn b.ffn b.attention 0bfee2e17960b8a94b8aff3c81ac545a5576815331392d7d3af97d0b1546c041
+ARITH 2 0 0 0 0 0
+SPLIT 2 4073 40685 40206
+STEP 2 f.attention f.ffn b.ffn b.attention bc5a527a78b6e078305b827343bbadcb99dd3cb0cb25a5513317d3d8c3be765b
+ARITH 3 0 0 0 0 0
+STEP 3 f.attention f.ffn b.ffn b.attention 9315bb1fa0213a74156578e97d8817178ff902913d1de455a3216f69509ea410
+ARITH 4 0 0 0 0 0
+STEP 4 f.attention f.ffn b.ffn b.attention fde08fb153b46c693ac50ed0e8668d41b9e84296e6bc04255e1a287c95b193b0
+ARITH 5 0 0 0 0 0
+STEP 5 f.attention f.ffn b.ffn b.attention 81ab03eb784d8d409c7f73a49ba0c6f553c9b7fc3801c6719d23045a23bc7043
+ARITH 6 0 0 0 0 0
+STEP 6 f.attention f.ffn b.ffn b.attention f99c896d37586f60b6a0eb5fffea584445b16e8f5ad936d4c55d70bfd8ee5884
+ARITH 7 0 0 0 0 0
+STEP 7 f.attention f.ffn b.ffn b.attention 3bfbb909b0e15bfcaa9b086c096f9b3a0bf3be8f5392588ddd6063470a39bf6d
+ARITH 8 0 0 0 0 0
+STEP 8 f.attention f.ffn b.ffn b.attention 4e47ebf671224f4c2bb41aad5c4a069b5ff972145cdd8f1709af4ac9d75f4b08
+ARITH 9 0 0 0 0 0
+STEP 9 f.attention f.ffn b.ffn b.attention 73fc5a35482b8b64837ea58ca6add3de3ed2e799326678cd1654ae0ce96860a5
+ARITH 10 0 0 0 0 0
+STEP 10 f.attention f.ffn b.ffn b.attention bb31a54a36b778dc6aece3f7c403bbc4ba4e7799ad5e811f9c5407bb3218263c
+SAMPLE 3 2478 32607
+ARITH 11 0 0 0 0 0
+STEP 11 f.attention f.ffn b.ffn b.attention 2464180f64aac54252673f6d86da67492adb6354b82b0288f95ce0118e972c43
+ARITH 12 0 0 0 0 0
+STEP 12 f.attention f.ffn b.ffn b.attention f6d5f3418a82d50ef8889ed783c6866915342eb0b0fde7c26a63278267afc1af
+ARITH 13 0 0 0 0 0
+STEP 13 f.attention f.ffn b.ffn b.attention 33b1a6520c5ba79994ec0363a5d3421c010fc637a0a7e8223963dc9a1f055be8
+ARITH 14 0 0 0 0 0
+STEP 14 f.attention f.ffn b.ffn b.attention f40b03c629a2a9cfd63fabf962094703ba793212ffbf73d80e62351e6479be4f
+ARITH 15 0 0 0 0 0
+STEP 15 f.attention f.ffn b.ffn b.attention 2ff2a38b40c8328ba6e31c271f078cecf1b7f93c95c7f8d0b6a4f1d6259edb53
+ARITH 16 0 0 0 0 0
+STEP 16 f.attention f.ffn b.ffn b.attention a8240a3b7895f0cf8b4f3d829eda8966500a6c3e0b6da4df65a071d070dd3b26
+ARITH 17 0 0 0 0 0
+STEP 17 f.attention f.ffn b.ffn b.attention a7b77f2445da242b55404349b409c97d040791682c34441303837b1b44e8ca2a
+ARITH 18 0 0 0 0 0
+STEP 18 f.attention f.ffn b.ffn b.attention 3e1d88ce312038ba287072e5b6c18fb0b787f791e2283335a91cd5b42aa2b0de
+ARITH 19 0 0 0 0 0
+STEP 19 f.attention f.ffn b.ffn b.attention 1b0f1987ed2d963d40dbceb8f112e22a35e4f27da605e37adb74b448ad659ddf
+ARITH 20 0 0 0 0 0
+STEP 20 f.attention f.ffn b.ffn b.attention 483179f592acdb8a5ba70558df8f789b95a9ffed419c5ec68d6401b04dfbd49e
+SAMPLE 3 2475 32607
+ARITH 21 0 0 0 0 0
+STEP 21 f.attention f.ffn b.ffn b.attention d5bd32a904f3a275b8db50c304f45dadec6dcc8b88f79ce37cd3c034e1e3b125
+ARITH 22 0 0 0 0 0
+STEP 22 f.attention f.ffn b.ffn b.attention 5f792767b1bb9bbfba905a9de5f517dc0b4f5052e7f75248446bcd6dfda2dc54
+ARITH 23 0 0 0 0 0
+STEP 23 f.attention f.ffn b.ffn b.attention eeb88b74d432002033e1e76dbe6bf691b23382e450e57d4669cccb2456710173
+ARITH 24 0 0 0 0 0
+STEP 24 f.attention f.ffn b.ffn b.attention 2e392495eb32a90a272dac1ef2cddd561a9eccf9fd842df4e52b16e74cfdcefc
+ARITH 25 0 0 0 0 0
+STEP 25 f.attention f.ffn b.ffn b.attention fe625def70e2a459be361e3e5db61275ba93c835d31f0a7f7a8f234a83ed91bd
+ARITH 26 0 0 0 0 0
+STEP 26 f.attention f.ffn b.ffn b.attention df1d3372e457e61b633cab9c2b0c39253838a6dcaf441eb7e73834e7430758b1
+ARITH 27 0 0 0 0 0
+STEP 27 f.attention f.ffn b.ffn b.attention df246d244e01e024c726d79a20baab683e1a3a2d6586db955563b1f2a14abc6a
+ARITH 28 0 0 0 0 0
+STEP 28 f.attention f.ffn b.ffn b.attention f211928991cc11865e32a552291bce3edd60855f85713e05a9577a772648a5e4
+ARITH 29 0 0 0 0 0
+STEP 29 f.attention f.ffn b.ffn b.attention 69b3f24c23e52c8a1e30a2346a0c39b4fc8473ed9264133f9b6e7e481b6f480a
+ARITH 30 0 0 0 0 0
+STEP 30 f.attention f.ffn b.ffn b.attention 0c2fdf5ca5066959d014271650f1661e083d4f755376c871e9c308d04fad4fca
+SAMPLE 3 2475 32607
+ARITH 31 0 0 0 0 0
+STEP 31 f.attention f.ffn b.ffn b.attention 233c45ea63c228cb79d092d389ce474d663bb67c61061807b4961dced69d678e
+ARITH 32 0 0 0 0 0
+STEP 32 f.attention f.ffn b.ffn b.attention b958b9388eaf744706455614f8d179da66df0aa2062d183e435d334250da128c
+ARITH 33 0 0 0 0 0
+STEP 33 f.attention f.ffn b.ffn b.attention 7c7ca12d5dc5d4963705bbc96bebbdace46971a4920f7deb68404a2b41a08133
+ARITH 34 0 0 0 0 0
+STEP 34 f.attention f.ffn b.ffn b.attention b5aac0c4d427ffec787caa1b59d700cb2dcdafc3ae467a0fdebba5403591f443
+ARITH 35 0 0 0 0 0
+STEP 35 f.attention f.ffn b.ffn b.attention 6abbf2102d41bbc24c3a372028110a299f280f800de5dedac5373a1dcecb367a
+ARITH 36 0 0 0 0 0
+STEP 36 f.attention f.ffn b.ffn b.attention 4a8d2d7a1b089fc8a0a43bdaf3fbd893cfcea6196cdfa1d32034be6ec7c63920
+ARITH 37 0 0 0 0 0
+STEP 37 f.attention f.ffn b.ffn b.attention af9271ce843ba79b7200261387e8d7a4405f601cf33ed578c6bd4c9b719cea9e
+ARITH 38 0 0 0 0 0
+STEP 38 f.attention f.ffn b.ffn b.attention 58bc7f49a127017b65fd296d7a7a0efaa4ecb046b1a149728c81f2ae4badee72
+ARITH 39 0 0 0 0 0
+STEP 39 f.attention f.ffn b.ffn b.attention 52f1d92065cb5c06a83aa2574beb34593b071446b5ec8ab87e8232c2d9a92e4e
+ARITH 40 0 0 0 0 0
+STEP 40 f.attention f.ffn b.ffn b.attention 33eadef23f488ed8c452f4a9f2c71fc50d866c7a3a2159d48fdb47ebb84e87b5
+SAMPLE 3 2475 32607
+ARITH 41 0 0 0 0 0
+STEP 41 f.attention f.ffn b.ffn b.attention d9296770b472faa06eb560d23ab6847e6367f25b0f4dacccf638d9e1a87329cb
+ARITH 42 0 0 0 0 0
+STEP 42 f.attention f.ffn b.ffn b.attention 4445541c299202c273cb3d12f97f5a0a806ab4b476c8c0c3978c77ede2ea01dd
+ARITH 43 0 0 0 0 0
+STEP 43 f.attention f.ffn b.ffn b.attention e464d3d4b5293eda995a3add554743050b70c0fa8d2c5c21680e256fdd6567e4
+ARITH 44 0 0 0 0 0
+STEP 44 f.attention f.ffn b.ffn b.attention eda21a41c33c56fa24c5b0976a8a71184c9dd91175b4518eea58aec8b74d7b84
+ARITH 45 0 0 0 0 0
+STEP 45 f.attention f.ffn b.ffn b.attention 1ec11de932d3972e76b4380ad4f25043f917361a26e146da3ce3a6115f89711c
+ARITH 46 0 0 0 0 0
+STEP 46 f.attention f.ffn b.ffn b.attention 53d079e1baeea8a309ce91ec482ea39ce66e84ae62f00598152a44cc6ee8505e
+ARITH 47 0 0 0 0 0
+STEP 47 f.attention f.ffn b.ffn b.attention bd157b8a840df3460e8aaa8bdd4cf52989d726237dfc6a2e0bd53f9573164934
+ARITH 48 0 0 0 0 0
+STEP 48 f.attention f.ffn b.ffn b.attention 06ea23195fad432b3c30e700e22fdfaba110eaeca877345813befe5741953274
+ARITH 49 0 0 0 0 0
+STEP 49 f.attention f.ffn b.ffn b.attention e3eeb6c03d9088ddb360d2c3be7cc086c22ae50304b62bce57011d8cbe79a8e3
+ARITH 50 0 0 0 0 0
+SPLIT 50 1716 16063 1447
+STEP 50 f.attention f.ffn b.ffn b.attention 24a59e94d96de2d5a27b370bf62241550047ac289e65f8c6aed01132d6157e35
+SAMPLE 5 2470 32607
+ARITH 51 0 0 0 0 0
+STEP 51 f.attention f.ffn b.ffn b.attention c25d6abe2e4c205eb17ce35cd7580266ab607aed1fe9c24e14c981cca2eb2908
+ARITH 52 0 0 0 0 0
+STEP 52 f.attention f.ffn b.ffn b.attention e469c70f60b7eb91113df92bc03cd3f294ab8464d99fd15eb0ff1050e0c10b35
+ARITH 53 0 0 0 0 0
+STEP 53 f.attention f.ffn b.ffn b.attention b7af6675c8917533f831c6b410e7d6036344942550963255a1999e70068e9c8c
+ARITH 54 0 0 0 0 0
+STEP 54 f.attention f.ffn b.ffn b.attention de0f4ba352e270c9e1d6bc072750bcbcbe6e5e2313b3036e6ae9e433ceae47bd
+ARITH 55 0 0 0 0 0
+STEP 55 f.attention f.ffn b.ffn b.attention 0a63f73692f4e164adcb172b0c105434b8db4b1eb2c51622896091143ad37e75
+ARITH 56 0 0 0 0 0
+STEP 56 f.attention f.ffn b.ffn b.attention 095c6dc2dd97b2b1b4f7ab3d12c79dad0732e0477b327e0ec9911a2a31768b03
+ARITH 57 0 0 0 0 0
+STEP 57 f.attention f.ffn b.ffn b.attention cfbe0949108bf6c56c951efd265dce00cc29945d257af880471df89ae4c0b653
+ARITH 58 0 0 0 0 0
+STEP 58 f.attention f.ffn b.ffn b.attention 47b7c2c7aa508990b08db585b56db3472100f2495e7c84fe3484cd18c1178c8f
+ARITH 59 0 0 0 0 0
+STEP 59 f.attention f.ffn b.ffn b.attention 48a1314ced66121b354bc11aca5fc0fca82d0fcf3d3df91f0ec68b5891ec7e2a
+ARITH 60 0 0 0 0 0
+STEP 60 f.attention f.ffn b.ffn b.attention 716248ad920db82989b50d031e5a311baeca06a6fb07e7488f26f150bbaa8852
+SAMPLE 3 2470 32607
+ARITH 61 0 0 0 0 0
+STEP 61 f.attention f.ffn b.ffn b.attention 76ef4a24d5465b3ea1013777d955ae5021fc845bd969385d3c26dca401adb674
+ARITH 62 0 0 0 0 0
+STEP 62 f.attention f.ffn b.ffn b.attention 899636a92fb9b353700e518623da45bdff8744844cd1e727a2eb386856362eae
+ARITH 63 0 0 0 0 0
+STEP 63 f.attention f.ffn b.ffn b.attention 7cfa4ff37552170f670cb166908edee01040c08d9eaa1283a8feae4d809dac99
+ARITH 64 0 0 0 0 0
+STEP 64 f.attention f.ffn b.ffn b.attention 75b91886c9cb13341cff25aa9896b3748afc2518d6bb5451ebcdde29568eb9c1
+ARITH 65 0 0 0 0 0
+STEP 65 f.attention f.ffn b.ffn b.attention bd42e9fbe9c51100bd67f7b41769c158511539247298934ebde688f5ea6d8ebd
+ARITH 66 0 0 0 0 0
+STEP 66 f.attention f.ffn b.ffn b.attention 6a0af42af892f918a6f467b9d9484d844d950608333eb754bf663ecea7570b3b
+ARITH 67 0 0 0 0 0
+STEP 67 f.attention f.ffn b.ffn b.attention 58d797ab2908431c6f5696ca017ba7084c386603a71e23478272c3ba443a0c0a
+ARITH 68 0 0 0 0 0
+STEP 68 f.attention f.ffn b.ffn b.attention 2800dae1bb954544c67fdb4bb1361d724c2ccd700c5d7d6d195342e29844cc76
+ARITH 69 0 0 0 0 0
+STEP 69 f.attention f.ffn b.ffn b.attention 275e646ce59a637b22898d3bd18dc4580ad537580019b7e648916f51d63cd0f8
+ARITH 70 0 0 0 0 0
+STEP 70 f.attention f.ffn b.ffn b.attention 6804ecbb5ae240a8f74d1519b029aae3cf839d013a0bb6fbd61ec768c17ee1a4
+SAMPLE 3 2474 32607
+ARITH 71 0 0 1 0 0
+STEP 71 f.attention f.ffn b.ffn b.attention f06630d052056074bb057d583fef7e18dee92bee5a99d28c4de7e642fc398810
+ARITH 72 0 0 0 0 0
+STEP 72 f.attention f.ffn b.ffn b.attention e64a032b94ef83c2c6df03baf3aa5c8b1799bfa8848a590999f65a1991ce96c8
+ARITH 73 0 0 0 0 0
+STEP 73 f.attention f.ffn b.ffn b.attention 8586ce2b59e3534db1d23f05715e824ec0abc6941488a77863609c919db8f552
+ARITH 74 0 0 0 0 0
+STEP 74 f.attention f.ffn b.ffn b.attention 42923b358012a4615a68e62f6ed1995c8832f178a6246ea8c0494e5d88213373
+ARITH 75 0 0 0 0 0
+STEP 75 f.attention f.ffn b.ffn b.attention efcd7bf369ec2e216832290797bfb719235983be968e1e286d8bb5332e867be8
+ARITH 76 0 0 0 0 0
+STEP 76 f.attention f.ffn b.ffn b.attention 1c7ddf96bc64d03aa27b177b93dfcf1403bb74ab9d30e1716f31e5a2ffffb220
+ARITH 77 0 0 0 0 0
+STEP 77 f.attention f.ffn b.ffn b.attention 129bf9b65a87061f27bf75f2cf392ec0fc36793a59d5c01ff705f021813e66e0
+ARITH 78 0 0 0 0 0
+STEP 78 f.attention f.ffn b.ffn b.attention 83670fcb859ea3cfac89df1258d4c8c817b7a24095519e473bdc97ef72a9a250
+ARITH 79 0 0 0 0 0
+STEP 79 f.attention f.ffn b.ffn b.attention d2b59233fd0539025e267916f841e4c0f7b219a3d3947321352b6a9f7f86040a
+ARITH 80 0 0 0 0 0
+STEP 80 f.attention f.ffn b.ffn b.attention c1026f85abc3c956929ac2784d1e1d2822fc8f63b3b4a556b0a5a43df9c582aa
+SAMPLE 3 2474 32607
+ARITH 81 0 0 0 0 0
+STEP 81 f.attention f.ffn b.ffn b.attention 8c199207e2a136e703d91a3223a4966df265112c6ffe8543e497b009fde3804d
+ARITH 82 0 0 0 0 0
+STEP 82 f.attention f.ffn b.ffn b.attention b27d2cb1884199502ef46bbe86a5345dd2d4287866da256009bdbe52da7fece9
+ARITH 83 0 0 0 0 0
+STEP 83 f.attention f.ffn b.ffn b.attention 3e03327e7fe71e554f74f14d7dd4dd0d4dbcf34fbf86015b15ff1d9a04e93575
+ARITH 84 0 0 0 0 0
+STEP 84 f.attention f.ffn b.ffn b.attention f42698fb56c309ba8983d959c8c54083f0076fa0a2f6738d05030e8def03de63
+ARITH 85 0 0 0 0 0
+STEP 85 f.attention f.ffn b.ffn b.attention 0907e5b6f9755d79ac88e3f46c74398ad56a3a0e7d3606659b90967c92f83ab0
+ARITH 86 0 0 0 0 0
+STEP 86 f.attention f.ffn b.ffn b.attention 4e267d26a35b80ac4d9bd215f3bd9818321b95a2ae82fccd73f2124fe167ef1e
+ARITH 87 0 0 0 0 0
+STEP 87 f.attention f.ffn b.ffn b.attention f65efb000ccc0abb6c0de6d055ebc6d62c09eff9bd47870c4e3b95c7aaedd3e2
+ARITH 88 0 0 0 0 0
+STEP 88 f.attention f.ffn b.ffn b.attention 6612c86eb56c5d420b2d529eb244c0963b0a5fcf87fa0ea7be2d36976b900942
+ARITH 89 0 0 0 0 0
+STEP 89 f.attention f.ffn b.ffn b.attention 099a5eb5f1fc388201410f1fe870a65db3533cdeaa3c21879cd4f47583256d99
+ARITH 90 0 0 0 0 0
+STEP 90 f.attention f.ffn b.ffn b.attention 9eb5237dcb2aa53d865106bbda7b0c222c837c24208fec999b378981aa12c903
+SAMPLE 3 2474 32607
+ARITH 91 0 0 0 0 0
+STEP 91 f.attention f.ffn b.ffn b.attention fd284b59eba74e512a1e08ec0f7ff644484f9d5101ff75a428dbcd1cea717424
+ARITH 92 0 0 0 0 0
+STEP 92 f.attention f.ffn b.ffn b.attention 403de67e7826e08ac7250ac8b282aee2163ee4e91c202ec512ef85732209046d
+ARITH 93 0 0 0 0 0
+STEP 93 f.attention f.ffn b.ffn b.attention b7879c96b52e6d7e127b91b3f24ae0ceed262e7a27aef3d742c351611613707f
+ARITH 94 0 0 0 0 0
+STEP 94 f.attention f.ffn b.ffn b.attention ff042b89d66da280164d7f758a62de34790dd721225c812307a51e162583c163
+ARITH 95 0 0 0 0 0
+STEP 95 f.attention f.ffn b.ffn b.attention 7f914ed794eb3b6f7000ab1890834529dbd39e422b4d0ec3d70db7863c44db23
+ARITH 96 0 0 0 0 0
+STEP 96 f.attention f.ffn b.ffn b.attention 8ac52603c9a9513bc7e844d7ab00f4dc5b4215706a6655b2a49fb1c7146469d6
+ARITH 97 0 0 0 0 0
+STEP 97 f.attention f.ffn b.ffn b.attention 77bc386aa9bfb24a4e4be9bdbd362df1bae4b15ef4be87a234154009cb54dd6c
+ARITH 98 0 0 0 0 0
+STEP 98 f.attention f.ffn b.ffn b.attention ddecf3f87e9f3636a79ac12bf2dd6c89db93b624bf1c590c76b72f796b00c0d0
+ARITH 99 0 0 0 0 0
+STEP 99 f.attention f.ffn b.ffn b.attention 974605fcf412ac337cad8b0b0c50915a4229692fa377a774ba7b3466bcac980d
+ARITH 100 0 0 0 0 0
+SPLIT 100 763 25593 394
+STEP 100 f.attention f.ffn b.ffn b.attention 28680be1d800803d58ec3b8e4165bb978a71315dc80368e960191e2f3c8b2eee
+SAMPLE 6 2474 32607
+PEAK_BYTES 94653952
+DONE da0cb07ea73097460be4219f75e07610bf4783fd5c151291bf4fb658ba754765
+MONITOR 193 9 2529
+edge_refine.py: OK
+fp32_refine.py: OK
+g3_capture.py: OK
+gpu_norm50.py: OK
+gpu_rsq49.py: OK
+gpu_train51.py: OK
+norm48.py: OK
+norm50.py: OK
+order46.py: OK
+reference_worker.py: OK
+rsq49.cpp: OK
+SFU-Sim-LICENSE: OK
+EXIT 0

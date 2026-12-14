@@ -14,7 +14,7 @@ INPUT_SHA = "4ad724e3bac6a58ad1adb3112d0314402ffcd7cc9b3847b3939253050471c41d"
 SHAPE = (1, 1, 448, 448)
 
 
-def run(path, out):
+def run(path, out, *, integer=False):
     if (
         not os.environ.get("TT_METAL_SIMULATOR", "").endswith("/libttsim_bh.so")
         or os.environ.get("CUDA_VISIBLE_DEVICES") != ""
@@ -59,6 +59,10 @@ def run(path, out):
         return put(np.full(PADDED, value, dtype=np.float32))
 
     def sqrt(x):
+        if integer:
+            from sqrt51 import integer_root
+
+            return integer_root(tt, device, x)
         z = tt.eq(x, 0.0)
         return tt.where(z, x, root(tt, tt.where(z, 1.0, x)))
 
@@ -106,5 +110,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--integer-root", action="store_true")
     args = parser.parse_args()
-    run(args.inputs, args.out)
+    run(args.inputs, args.out, integer=args.integer_root)
