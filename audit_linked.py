@@ -78,6 +78,10 @@ def step(logs, prior, n):
     lines, path = record(logs, {3: "three", 4: "four"}[n])
     old, expected = ARCHIVE[n - 1]
     previous = prior / "records" / old / "result.safetensors"
+    verify_step(lines, path, n, previous, expected)
+
+
+def verify_step(lines, path, n, previous, expected):
     check(sha(previous) == expected, "prior file")
     prev = state_hash(load_file(previous))
     check(filtered(lines, "PREVIOUS ") == ["PREVIOUS " + prev], "prior state")
