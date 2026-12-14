@@ -1,0 +1,63 @@
+"""Compute memory outputs from updated weights on the simulator, retaining CPU bridges."""
+
+import argparse
+from pathlib import Path
+
+import torch
+
+from live_batch import FIRST, digest, factory_for, open_device, read_state, save
+from step_from_tt import require, stack_study
+
+# isort: split
+from hybrid_block import dot, memory, norm
+from projection_bits import pack, refined_mac, unpack, weights
+
+
+@torch.no_grad()
+def run(rt, make, number, *, device_read=True):
+    net, ctx, x = make(None)
+    layer = net[0]
+    data, _ = stack_study.batch(x, number)
+    h = norm(rt, rt.rep(data.unsqueeze(1)), layer.attention_norm)
+    gold = layer.attention_norm(data)
+    require("normalization", rt.chips(h).squeeze(1), gold)
+    names = weights(layer)
+    w, spans = pack(names, 1)
+    tt = rt.ttnn.tt
+    result = dot(
+        rt,
+        h,
+        rt.rep(w),
+        "input.projection",
+        mac=lambda a, b, c: refined_mac(tt, a, b, c),
+    )
+    parts = unpack(rt.chips(result), spans, 1, names)
+    for name, v in parts.items():
+        require(name, v.squeeze(1), torch.nn.functional.linear(gold, names[name]))
+    cores = []
+    for mem in layer.memories():
+        kf, vg = (
+            parts[mem.scope + "." + suffix].squeeze(1)
+            for suffix in ("proj_kf", "proj_v")
+        )
+        cores.append(rt.chips(memory(rt, mem, ctx, kf, vg, device_read=device_read)))
+    combined = torch.cat(cores, 1)
+    print("UPDATED_CORE", number, digest(combined), flush=True)
+    return combined
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("previous", type=Path)
+    ap.add_argument("folder", type=Path)
+    ap.add_argument("--host-read", action="store_true")
+    args = ap.parse_args()
+    w, _, _ = read_state(args.previous, FIRST)
+    rt = open_device()
+    try:
+        save(
+            args.folder / "cores.safetensors",
+            {"cores": run(rt, factory_for(w), 2, device_read=not args.host_read)},
+        )
+    finally:
+        rt.close()

@@ -1,0 +1,66 @@
+"""Backpropagate from the verified front gradients at updated G3 weights."""
+
+import argparse
+import hashlib
+from pathlib import Path
+
+from safetensors.torch import load_file
+
+from live_batch import (
+    FIRST,
+    capture,
+    digest,
+    factory_for,
+    open_device,
+    read_state,
+    save,
+)
+
+# isort: split
+from continue_core import finish
+from reverse_projection import Projection
+
+from step_from_tt import require
+
+
+def source(path):
+    print(
+        "SOURCE", path.name, hashlib.sha256(path.read_bytes()).hexdigest(), flush=True
+    )
+    return load_file(path)
+
+
+def backward(rt, number, make, front, folder):
+    tape = capture(number, factory=make)
+    op = Projection(rt, tape)
+    dc = front["dcore"]
+    require("dcore", dc, tape["dcore"])
+    print("DCORE", number, digest(dc), flush=True)
+    dr, gl = op.gate(op.check("dcore", op.put(dc)))
+    dq, dk, dv = op.read(dr)
+    op.stop()
+    save(
+        folder / "read.safetensors",
+        {
+            key: rt.chips(value).contiguous()
+            for key, value in zip(
+                ("dq", "dk", "dv", "dgl"), (dq, dk, dv, gl), strict=True
+            )
+        },
+    )
+    finish(rt, op, dq, dk, dv, gl, folder / "back.safetensors")
+    print("DONE LIVE BACK", number, flush=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("previous", type=Path)
+    ap.add_argument("folder", type=Path)
+    ap.add_argument("front", type=Path)
+    args = ap.parse_args()
+    w, _, _ = read_state(args.previous, FIRST)
+    rt = open_device()
+    try:
+        backward(rt, 2, factory_for(w), source(args.front), args.folder)
+    finally:
+        rt.close()

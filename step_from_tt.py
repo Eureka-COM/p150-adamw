@@ -26,7 +26,13 @@ def require(label, a, b):
 
 
 def combine(layer, front, back, n):
-    # The ordering and tensor lengths come only from the fresh initial model.
+    observed = unpack_gradients(layer, front, back)
+    print("DCORE", n, verify(front["dcore"], n))
+    return observed
+
+
+def unpack_gradients(layer, front, back):
+    """Check names and shapes. Caller must separately verify the batch and source."""
     names = dict(layer.named_parameters())
     if (len(names), sum(p.numel() for p in names.values())) != (21, N):
         raise ValueError("unexpected model")
@@ -42,7 +48,6 @@ def combine(layer, front, back, n):
     tail = names.keys() - head - {"attention_norm.weight"}
     if set(front) != head | {"skip", "output", "dcore"} or set(back) != tail | {"dh"}:
         raise ValueError("inventory")
-    print("DCORE", n, verify(front["dcore"], n))
     for name, tensor in (front | back).items():
         if name == "dcore":
             shape = (1, 2, 64, 128)
