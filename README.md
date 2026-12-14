@@ -1,5 +1,11 @@
 # p150a | AdamW
 
+## 第5回の検証
+
+[結果](series5.log) ・ [実装](batch_restart.py) ・ Windowsの p150-windows で `study.cmd adamw-batches`
+
+異なる4バッチで小型線形層を学習。標準eps=1e-8。TT上に重み・バイアスと両モーメントを保持し、ステップとバッチ位置はホスト管理。CPUと4更新を照合し、相対L2は損失0.071%未満（上限1%）、重みと状態0.338%未満（上限2%）。2更新後に別プロセスから再開し、後半の損失・重み・両モーメント・step・次バッチ位置が20/20完全一致。再開試験の対象は同じ環境の固定入力。
+
 ## 第3回の検証
 
 [Qwen2のeps=1e-8](https://github.com/Eureka-COM/p150-huggingface/blob/359a9f55bac2c11584ebfba0533d29fcd4de74c8/standard_restart.py) でAdamWを変更せず、キーのバイアスの中心化とsoftmaxの計算分解を採用。[保存済みG5の結果](https://github.com/Eureka-COM/p150-huggingface/blob/359a9f55bac2c11584ebfba0533d29fcd4de74c8/series3.log) はCPU比較132/132、連続実行と別プロセスの再開で158/158完全一致。学習率0.0005、foreach=False、fused=False、長さ32、1層の2シード。TTとCPUの初回バイアス勾配の符号差は0/64、2更新目は1/64。元のTT経路での差は残る。Windowsのp150-windowsから `study.cmd standard` で実行する。
