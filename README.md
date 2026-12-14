@@ -1,5 +1,9 @@
 # p150a | AdamW
 
+## 第3回の検証
+
+[Qwen2のeps=1e-8](https://github.com/Eureka-COM/p150-huggingface/blob/359a9f55bac2c11584ebfba0533d29fcd4de74c8/standard_restart.py) でAdamWを変更せず、キーのバイアスの中心化とsoftmaxの計算分解を採用。[保存済みG5の結果](https://github.com/Eureka-COM/p150-huggingface/blob/359a9f55bac2c11584ebfba0533d29fcd4de74c8/series3.log) はCPU比較132/132、連続実行と別プロセスの再開で158/158完全一致。学習率0.0005、foreach=False、fused=False、長さ32、1層の2シード。TTとCPUの初回バイアス勾配の符号差は0/64、2更新目は1/64。元のTT経路での差は残る。Windowsのp150-windowsから `study.cmd standard` で実行する。
+
 ## 第2回の検証
 
 **別プロセスでTP4の12更新が完全一致。標準epsで最大絶対差9.94×10⁻⁴**　[結果の抜粋](series2.log) ・ [全体の定量評価](https://github.com/Eureka-COM/p150-oss-compat/blob/main/PROGRESS.md)
