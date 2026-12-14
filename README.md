@@ -1,5 +1,7 @@
 # p150a | AdamW
 
+[第16回　実勾配で100更新と別プロセス再開](TWO_STEPS.md) ・ [更新別ログ](series16.log)
+
 [第15回　1層の実勾配を使った初回更新](G3_UPDATE.md) ・ [固定入力](series15.log) ・ [順伝播からの1更新](hybrid_step15.log)
 
 [第14回　AdamW単体の100更新・50＋50更新のビット照合](MOJO_UPDATE.md) ・ [単体結果](series14.log) ・ [各更新の記録](sequence.log)
