@@ -25,13 +25,19 @@ def run(
     factors=None,
     shifts=None,
     core_cache=None,
+    transfers=None,
 ):
     net, ctx, x = make(None)
     layer = net[0]
     data, _ = stack_study.batch(x, number)
     h = norm(rt, rt.rep(data.unsqueeze(1)), layer.attention_norm)
     gold = layer.attention_norm(data)
-    require("normalization", rt.chips(h).squeeze(1), gold)
+    observed_h = rt.chips(h)
+    require("normalization", observed_h.squeeze(1), gold)
+    if transfers is not None:
+        transfers.store(rt, number, "h", h)
+
+        print("LAYER NORMALIZED", number, digest(observed_h), flush=True)
     names = weights(layer)
     w, spans = pack(names, 1)
     tt = rt.ttnn.tt

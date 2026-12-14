@@ -73,15 +73,99 @@ def read_state(path, expected):
     return seq
 
 
-def front(rt, n, make, *, cores=None, resident=None):
+class LayerTensors:
+    """Single-use transfers, in computational order, on a single runtime."""
+
+    order = ("+h", "+output", "+skip", "-h", "+dh", "-dh", "-skip", "-output")
+
+    def __init__(self, rt, n):
+        self.rt, self.n = rt, n
+        self.values = {}
+        self.index = 0
+
+    def _guard(self, rt, n, event):
+        if (
+            rt is not self.rt
+            or n != self.n
+            or self.index >= len(self.order)
+            or self.order[self.index] != event
+        ):
+            raise ValueError("unexpected layer tensor " + event)
+
+    def store(self, rt, n, key, value):
+        self._guard(rt, n, "+" + key)
+        if isinstance(value, torch.Tensor) or tuple(value.shape) != (1, 1, 64, 128):
+            raise ValueError("expected device layer tensor")
+        self.values[key] = value
+        self.index += 1
+        print("LAYER STORE", n, key, flush=True)
+
+    def take(self, rt, n, key, expected):
+        self._guard(rt, n, "-" + key)
+        value = self.values[key]
+        actual = rt.chips(value)
+        if (
+            actual.shape != expected.shape
+            or actual.dtype != torch.float32
+            or expected.dtype != torch.float32
+            or not torch.isfinite(actual).all()
+            or not words(actual, expected)[0].all()
+        ):
+            raise ValueError("layer transfer " + key)
+        del self.values[key]
+        self.index += 1
+        print("LAYER TAKE", n, key, digest(actual), flush=True)
+        return value
+
+    def finish(self):
+        if self.values or self.index != len(self.order):
+            raise ValueError("incomplete layer transfers")
+
+
+class CoreGradient:
+    """One live TT tensor for precisely one step on the originating runtime."""
+
+    def __init__(self, rt, n):
+        self.rt = rt
+        self.n = n
+        self.used = False
+        self.tensor = None
+
+    def store(self, rt, n, tensor):
+        if rt is not self.rt or n != self.n or self.tensor is not None or self.used:
+            raise ValueError("dcore producer")
+        if tuple(tensor.shape) != (1, 2, 64, 128) or isinstance(tensor, torch.Tensor):
+            raise ValueError("expected a device core gradient")
+        self.tensor = tensor
+        print("DCORE STORE", n, flush=True)
+
+    def take(self, rt, n):
+        if rt is not self.rt or n != self.n or self.used or self.tensor is None:
+            raise ValueError("dcore consumer")
+        value, self.tensor = self.tensor, None
+        self.used = True
+        print("DCORE TAKE", n, flush=True)
+        return value
+
+
+def front(
+    rt, n, make, *, cores=None, resident=None, core_gradient=None, transfers=None
+):
     record = {}
-    dc = rt.chips(
-        joined(
-            rt, n, record=record, factory=make, computed_cores=cores, resident=resident
-        )
-    ).contiguous()
+    device = joined(
+        rt,
+        n,
+        record=record,
+        factory=make,
+        computed_cores=cores,
+        resident=resident,
+        transfers=transfers,
+    )
+    dc = rt.chips(device).contiguous()
     if len(record) != 10 or not words(dc, capture(n, factory=make)["dcore"])[0].all():
         raise ValueError("front")
+    if core_gradient is not None:
+        core_gradient.store(rt, n, device)
     record["dcore"] = dc
     return record
 

@@ -56,7 +56,13 @@ def verify_sequence(rows, first, end, *, final):
     check(
         not any(
             err in row
-            for err in ("TT_FATAL", "Traceback (", " ERROR:", "signal 15:")
+            for err in (
+                "TT_FATAL",
+                "Traceback (",
+                " ERROR:",
+                "signal 15:",
+                "[tt-metal] signal",
+            )
             for row in rows
         ),
         "runtime",

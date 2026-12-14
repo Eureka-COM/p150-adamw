@@ -85,17 +85,23 @@ def reference(n):
     )
 
 
-def assembled(rt, n, make, front, back, *, device_loss=False):
+def assembled(rt, n, make, front, back, *, device_loss=False, transfers=None):
     layers, _, x = make(None)
     model = layers[0]
     data, target = stack_study.batch(x, n)
     observed = unpack_gradients(model, front, back)
+
+    def take(key, host):
+        if transfers is None:
+            return rt.rep(host)
+        return transfers.take(rt, n, key, host)
+
     norm = compute(
         rt,
         rt.rep(data.unsqueeze(1)),
         rt.rep(model.attention_norm.weight.detach().reshape(1, 1, 1, 128)),
-        rt.rep(back["dh"]),
-        skip=rt.rep(front["skip"]),
+        take("dh", back["dh"]),
+        skip=take("skip", front["skip"]),
     )
     observed["attention_norm.weight"] = rt.chips(norm["dw"]).reshape(128)
     for name, p in model.named_parameters():
@@ -107,7 +113,7 @@ def assembled(rt, n, make, front, back, *, device_loss=False):
         from ordered_loss import cascade
 
         loss = rt.chips(
-            cascade(rt, rt.rep(front["output"]), rt.rep(target.unsqueeze(1)), 8)
+            cascade(rt, take("output", front["output"]), rt.rep(target.unsqueeze(1)), 8)
         ).reshape(())
         print("DEVICE LOSS", n, flush=True)
     else:
@@ -181,10 +187,21 @@ def match(n, loss, g, after):
     print(line, flush=True)
 
 
-def run(rt, n, prev, front, back, folder, *, device_loss=False, device_root=None):
+def run(
+    rt,
+    n,
+    prev,
+    front,
+    back,
+    folder,
+    *,
+    device_loss=False,
+    device_root=None,
+    transfers=None,
+):
     make = factory_for(prev[0])
     w, g, spans, out, dx, loss = assembled(
-        rt, n, make, front, back, device_loss=device_loss
+        rt, n, make, front, back, device_loss=device_loss, transfers=transfers
     )
     require("installed", w, prev[0])
     actual = update(rt, n, prev, g, spans, device_root=device_root)

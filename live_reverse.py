@@ -41,6 +41,8 @@ def backward(
     window=None,
     factors=None,
     shifts=None,
+    core_gradient=None,
+    transfers=None,
 ):
     tape = capture(number, factory=make)
     if resident is not None:
@@ -81,7 +83,10 @@ def backward(
     dc = front["dcore"]
     require("dcore", dc, tape["dcore"])
     print("DCORE", number, digest(dc), flush=True)
-    dr, gl = op.gate(op.check("dcore", op.put(dc)))
+    value = op.put(dc) if core_gradient is None else core_gradient.take(rt, number)
+    checked = op.check("dcore", value)
+    op.stop()
+    dr, gl = op.gate(checked)
     dq, dk, dv = op.read(dr)
     op.stop()
     save(
@@ -93,7 +98,22 @@ def backward(
             )
         },
     )
-    finish(rt, op, dq, dk, dv, gl, folder / "back.safetensors", window=window)
+    normalized = None
+    if transfers is not None:
+        normalized = transfers.take(rt, number, "h", tape.pop("h"))
+    dh = finish(
+        rt,
+        op,
+        dq,
+        dk,
+        dv,
+        gl,
+        folder / "back.safetensors",
+        window=window,
+        normalized=normalized,
+    )
+    if transfers is not None:
+        transfers.store(rt, number, "dh", dh)
     print("DONE LIVE BACK", number, flush=True)
 
 

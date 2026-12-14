@@ -40,6 +40,81 @@ def verify_projection(rows, n):
     )
 
 
+def verify_dcore(rows, n, enabled):
+    markers = [r for r in rows if r.lstrip().startswith(("DCORE STORE", "DCORE TAKE"))]
+    if not enabled:
+        check(not markers, "unexpected dcore handoff")
+        return
+    hashes = filtered(rows, "HASH dcore ")
+    check(len(hashes) == 1, "dcore hash")
+    tags = ("HASH dcore", "DONE JOINED", "DCORE", "FF dcore", "DONE LIVE BACK")
+    check(
+        [r for r in rows if r.lstrip().startswith(tags)]
+        == [
+            hashes[0],
+            f"DONE JOINED {n}",
+            f"DCORE STORE {n}",
+            f"DCORE {n} " + hashes[0].split()[-1],
+            f"DCORE TAKE {n}",
+            "FF dcore 16384 16384 -",
+            f"DONE LIVE BACK {n}",
+        ],
+        "dcore handoff",
+    )
+
+
+def verify_layer(rows, n, path, enabled):
+    count = sum(r.lstrip().startswith("LAYER") for r in rows)
+    if not enabled:
+        check(not count, "unexpected layer transfers")
+        return
+    hashes = filtered(rows, f"LAYER NORMALIZED {n} ")
+    check(count == 9 and len(hashes) == 1, "layer inventory")
+    h = hashes[0].split()[-1]
+    check(
+        len(h) == 64 and all(c in "0123456789abcdef" for c in h), "normalization digest"
+    )
+    front = load_file(path / "front.safetensors")
+    back = load_file(path / "back.safetensors")
+    fields = {"skip": front["skip"], "output": front["output"], "dh": back["dh"]}
+    for v in fields.values():
+        check(
+            v.shape == (1, 1, 64, 128)
+            and v.dtype == torch.float32
+            and torch.isfinite(v).all(),
+            "layer geometry",
+        )
+    expected = [
+        "EXACT normalization 8192 8192 -",
+        f"LAYER STORE {n} h",
+        f"LAYER NORMALIZED {n} {h}",
+        "FF dresidual 8192 8192 -",
+        f"LAYER STORE {n} output",
+        f"LAYER STORE {n} skip",
+        f"DONE FFN {n}",
+        f"DCORE TAKE {n}",
+        f"LAYER TAKE {n} h {h}",
+        "FF dh 8192 8192 -",
+        f"LAYER STORE {n} dh",
+        f"DONE LIVE BACK {n}",
+        *[f"LAYER TAKE {n} {k} " + digest(fields[k]) for k in ("dh", "skip", "output")],
+        f"DEVICE LOSS {n}",
+    ]
+    tags = (
+        "LAYER",
+        "EXACT normalization ",
+        "FF dresidual ",
+        "DONE FFN ",
+        "DCORE TAKE ",
+        "FF dh ",
+        "DONE LIVE BACK ",
+        "DEVICE LOSS ",
+    )
+    check(
+        [r for r in rows if r.lstrip().startswith(tags)] == expected, "layer sequence"
+    )
+
+
 def sections(
     lines,
     count,
@@ -50,8 +125,12 @@ def sections(
     device_shift=False,
     device_mask=False,
     device_projection=False,
+    device_dcore=False,
+    device_layer=False,
+    first=1,
 ):
-    check(1 <= count <= 100, "range")
+    check(1 <= first <= count <= 100, "range")
+    length = count - first + 1
     check(filtered(lines, "TARGET ") == ["TARGET 1chip [0]"], "route")
     check(
         not any(
@@ -59,6 +138,7 @@ def sections(
             or "TT_FATAL" in l
             or " ERROR:" in l
             or "signal 15:" in l
+            or "[tt-metal] signal" in l
             or l.lstrip() != l
             and l.lstrip().startswith(
                 (
@@ -79,7 +159,7 @@ def sections(
     )
     check(
         filtered(lines, "DONE LINKED ")
-        == [f"DONE LINKED {n}" for n in range(1, count + 1)],
+        == [f"DONE LINKED {n}" for n in range(first, count + 1)],
         "sequence",
     )
     if prefix:
@@ -91,21 +171,23 @@ def sections(
         check(filtered(lines, "EXIT ") == ["EXIT 0"] and lines[-1] == "EXIT 0", "exit")
     check(
         filtered(lines, "BEGIN LINKED ")
-        == [f"BEGIN LINKED {n}" for n in range(1, count + 1)],
+        == [f"BEGIN LINKED {n}" for n in range(first, count + 1)],
         "starts",
     )
     check(
-        len(filtered(lines, "EXP ")) == count
-        and len(filtered(lines, "MATCH ")) == 2 * count - 1,
+        len(filtered(lines, "EXP ")) == length
+        and len(filtered(lines, "MATCH ")) == 2 * length - int(first == 1),
         "extra events",
     )
     check(
         filtered(lines, "DEVICE ROOT ")
-        == ([f"DEVICE ROOT {n}" for n in range(1, count + 1)] if device_root else []),
+        == (
+            [f"DEVICE ROOT {n}" for n in range(first, count + 1)] if device_root else []
+        ),
         "profile mode",
     )
     check(
-        len(filtered(lines, "EXACT profile.")) == (count if device_root else 0),
+        len(filtered(lines, "EXACT profile.")) == (length if device_root else 0),
         "root comparisons",
     )
     check(not device_power or device_root, "power requires root")
@@ -114,20 +196,32 @@ def sections(
     check(not device_projection or device_mask, "projected route needs masks")
     check(
         sum(r.lstrip().startswith("PROJECTION") for r in lines)
-        == (3 * count if device_projection else 0),
+        == (3 * length if device_projection else 0),
         "projection count",
+    )
+    check(not device_layer or device_dcore, "layer requires dcore")
+    check(
+        sum(r.lstrip().startswith("LAYER") for r in lines)
+        == (9 * length if device_layer else 0),
+        "layer count",
+    )
+    check(not device_dcore or device_projection, "dcore requires projection")
+    check(
+        sum(r.lstrip().startswith(("DCORE STORE", "DCORE TAKE")) for r in lines)
+        == (2 * length if device_dcore else 0),
+        "dcore handoff count",
     )
     check(not device_mask or device_shift, "mask needs shift")
     check(
         len([l for l in lines if l.lstrip().startswith("VISIBILITY")])
-        == (4 * count if device_mask else 0),
+        == (4 * length if device_mask else 0),
         "mask count",
     )
     tags = ("SHIFT ", "EXACT shift.", "FF dnext ", "FF dxv ", "FF dvalue_interp ")
     if device_shift:
         from audit_shift import markers
 
-        expected = [event for n in range(1, count + 1) for event in markers(n)]
+        expected = [event for n in range(first, count + 1) for event in markers(n)]
         tracked = tags + (
             "BEGIN LINKED ",
             "DONE LINKED ",
@@ -165,12 +259,13 @@ def sections(
         ]
 
     check(
-        len(power_events(lines)) == (6 * count if device_power else 0), "power events"
+        len(power_events(lines)) == (6 * length if device_power else 0), "power events"
     )
     start = 0
-    for n in range(1, count + 1):
+    for n in range(first, count + 1):
         end = lines.index(f"DONE LINKED {n}") + 1
         part = lines[start:end]
+        verify_dcore(part, n, device_dcore)
         if device_projection:
             verify_projection(part, n)
         if device_mask:
@@ -262,6 +357,29 @@ def sections(
         start = end
 
 
+def check_predecessor(first, previous, stamp):
+    if first == 1:
+        check(previous is None and stamp is None, "unexpected predecessor")
+        return
+    check(
+        2 <= first <= 100 and previous is not None and stamp is not None,
+        "missing predecessor",
+    )
+    check(
+        previous.name == "result.safetensors" and sha(previous) == stamp,
+        "wrong restart file",
+    )
+    rows = (HERE / "cpu22.log").read_text().splitlines()
+    saved = load_file(previous)
+    n = first - 1
+    check(rows[2 * n - 1] == f"STATE {n} " + state_hash(saved), "previous state")
+    check(
+        rows[2 * n - 2].split()[-1]
+        == digest(saved["loss"], saved["g"], *(saved[k] for k in FIELDS)),
+        "previous gradients",
+    )
+
+
 def audit(
     folder,
     base,
@@ -273,7 +391,14 @@ def audit(
     device_shift=False,
     device_mask=False,
     device_projection=False,
+    device_dcore=False,
+    device_layer=False,
+    first=1,
+    previous=None,
+    expected=None,
+    snapshot=None,
 ):
+    check_predecessor(first, previous, expected)
     earlier = base / "series19/records/1/g319-effect1-130159/result.safetensors"
     check(
         sha(earlier)
@@ -287,20 +412,28 @@ def audit(
         .read_text()
         .splitlines()
     ]
-    lines = (folder / "raw.log").read_text().splitlines()
-    previous = expected = None
+    raw = (folder / "raw.log").read_bytes()
+    if snapshot is not None:
+        data = snapshot.read_bytes()
+        check(prefix and data.endswith(b"\n") and raw.startswith(data), "raw prefix")
+        raw = data
+    lines = raw.decode().splitlines()
     for n, part in sections(
         lines,
         count,
         prefix,
+        first=first,
         device_root=device_root,
         device_power=device_power,
         device_shift=device_shift,
         device_mask=device_mask,
         device_projection=device_projection,
+        device_dcore=device_dcore,
+        device_layer=device_layer,
     ):
         path = folder / f"step{n}"
         verify_step(part, path, n, previous, expected)
+        verify_layer(part, n, path, device_layer)
         previous = path / "result.safetensors"
         expected = sha(previous)
         data = load_file(previous)
@@ -329,12 +462,18 @@ if __name__ == "__main__":
     p.add_argument("folder", type=Path)
     p.add_argument("base", type=Path)
     p.add_argument("count", type=int)
+    p.add_argument("--first", type=int, default=1)
+    p.add_argument("--previous", type=Path)
+    p.add_argument("--sha256")
+    p.add_argument("--snapshot", type=Path)
     p.add_argument("--prefix", action="store_true")
     p.add_argument("--device-root", action="store_true")
     p.add_argument("--device-power", action="store_true")
     p.add_argument("--device-shift", action="store_true")
     p.add_argument("--device-mask", action="store_true")
     p.add_argument("--device-projection", action="store_true")
+    p.add_argument("--device-dcore", action="store_true")
+    p.add_argument("--device-layer", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -342,9 +481,15 @@ if __name__ == "__main__":
         args.base,
         args.count,
         args.prefix,
+        first=args.first,
+        previous=args.previous,
+        expected=args.sha256,
+        snapshot=args.snapshot,
         device_root=args.device_root,
         device_power=args.device_power,
         device_shift=args.device_shift,
         device_mask=args.device_mask,
+        device_dcore=args.device_dcore,
+        device_layer=args.device_layer,
         device_projection=args.device_projection,
     )

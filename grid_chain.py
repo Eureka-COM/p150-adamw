@@ -8,17 +8,33 @@ from linked_step import open_device, run
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
+    p.add_argument("--first", type=int, default=1)
+    p.add_argument("--previous", type=Path)
+    p.add_argument("--sha256")
     p.add_argument("--steps", type=int, choices=range(1, 101), default=3)
     p.add_argument("--device-root", action="store_true")
     p.add_argument("--device-power", action="store_true")
     p.add_argument("--device-shift", action="store_true")
     p.add_argument("--device-mask", action="store_true")
     p.add_argument("--device-projection", action="store_true")
+    p.add_argument("--device-dcore", action="store_true")
+    p.add_argument("--device-layer", action="store_true")
     args = p.parse_args()
     if args.device_shift and not args.device_power:
         p.error("device shift requires device power")
     if args.device_mask and not args.device_shift:
         p.error("device mask requires device shift")
+    if args.device_layer and not args.device_dcore:
+        p.error("device layer requires dcore")
+    if args.device_dcore and not args.device_projection:
+        p.error("device dcore requires projection")
+    if args.device_projection and not args.device_mask:
+        p.error("device projection requires mask")
+    from audit_grid_chain import check_predecessor
+
+    if not 1 <= args.first <= args.steps:
+        p.error("invalid interval")
+    check_predecessor(args.first, args.previous, args.sha256)
     rt = open_device()
     try:
         root = None
@@ -33,8 +49,8 @@ if __name__ == "__main__":
             from power_tt import Power
 
             power = Power(rt.device)
-        previous = None
-        for n in range(1, args.steps + 1):
+        previous = args.previous
+        for n in range(args.first, args.steps + 1):
             folder = args.out / f"step{n}"
             folder.mkdir()
             run(
@@ -46,6 +62,8 @@ if __name__ == "__main__":
                 device_power=power,
                 device_shift=args.device_shift,
                 device_mask=args.device_mask,
+                device_dcore=args.device_dcore,
+                device_layer=args.device_layer,
                 device_projection=args.device_projection,
             )
             previous = folder / "result.safetensors"

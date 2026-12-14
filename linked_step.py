@@ -7,6 +7,8 @@ import torch
 
 from linked_memory import combine, validate
 from live_batch import (
+    CoreGradient,
+    LayerTensors,
     capture,
     digest,
     factory_for,
@@ -50,7 +52,14 @@ def run(
     device_shift=False,
     device_mask=False,
     device_projection=False,
+    device_dcore=False,
+    device_layer=False,
 ):
+    if device_layer and not device_dcore:
+        raise ValueError("layer transfers require dcore")
+    transfers = LayerTensors(rt, n) if device_layer else None
+    if device_dcore and not device_projection:
+        raise ValueError("device dcore requires device projection")
     if device_projection and not (device_mask and device_shift):
         raise ValueError("device projection needs mask and shift")
     if device_mask and device_power is None:
@@ -77,6 +86,7 @@ def run(
         factors=factors,
         shifts=shifts,
         core_cache=core_cache,
+        transfers=transfers,
     )
     resident = combine(rt, cache)
     # Retain the original device tensor rather than the reconstructed pair.
@@ -86,7 +96,16 @@ def run(
     front_values = resident if factors is None else dict(resident, gain=factors.gain)
     if core_cache is not None:
         front_values = dict(front_values, cores=core_cache["cores"])
-    first = front(rt, n, make, cores=cores, resident=front_values)
+    core_gradient = CoreGradient(rt, n) if device_dcore else None
+    first = front(
+        rt,
+        n,
+        make,
+        cores=cores,
+        resident=front_values,
+        core_gradient=core_gradient,
+        transfers=transfers,
+    )
     save(folder / "front.safetensors", first)
     backward(
         rt,
@@ -98,7 +117,11 @@ def run(
         window=window,
         factors=factors,
         shifts=shifts,
+        core_gradient=core_gradient,
+        transfers=transfers,
     )
+    if core_gradient is not None and not core_gradient.used:
+        raise ValueError("dcore did not reach the gate")
     update(
         rt,
         n,
@@ -108,7 +131,10 @@ def run(
         folder,
         device_loss=True,
         device_root=device_root,
+        transfers=transfers,
     )
+    if transfers is not None:
+        transfers.finish()
     print("DONE LINKED", n, flush=True)
 
 

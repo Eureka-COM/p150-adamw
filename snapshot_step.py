@@ -27,6 +27,8 @@ if __name__ == "__main__":
     cli.add_argument("n", type=int)
     cli.add_argument("--device-mask", action="store_true")
     cli.add_argument("--device-projection", action="store_true")
+    cli.add_argument("--device-dcore", action="store_true")
+    cli.add_argument("--device-layer", action="store_true")
     args = cli.parse_args()
     bound(args.previous, args.n)
     dst = args.out / f"step{args.n}"
@@ -43,6 +45,8 @@ if __name__ == "__main__":
             device_shift=True,
             device_mask=args.device_mask,
             device_projection=args.device_projection,
+            device_dcore=args.device_dcore,
+            device_layer=args.device_layer,
         )
     finally:
         rt.close()
