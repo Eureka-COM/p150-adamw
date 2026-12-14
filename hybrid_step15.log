@@ -1,0 +1,95 @@
+CHECK forward 8192 8192 -
+CHECK loss 1 1 -
+CHECK dx 8192 8192 -
+CHECK init 200704 200704 -
+CHECK all_gradients 200704 200704 -
+CHECK short_memory.value_interp 4 4 -
+CHECK short_memory.bandwidth_bias 4 4 -
+CHECK short_memory.bandwidth_scale 4 4 -
+CHECK short_memory.bandwidth_exponent 4 4 -
+CHECK short_memory.value_scale 4 4 -
+CHECK short_memory.proj_kf.weight 17408 17408 -
+CHECK short_memory.proj_v.weight 16896 16896 -
+CHECK short_memory.proj_out.weight 16384 16384 -
+CHECK long_memory.value_interp 4 4 -
+CHECK long_memory.bandwidth_bias 4 4 -
+CHECK long_memory.bandwidth_scale 4 4 -
+CHECK long_memory.bandwidth_exponent 4 4 -
+CHECK long_memory.value_scale 4 4 -
+CHECK long_memory.proj_kf.weight 17408 17408 -
+CHECK long_memory.proj_v.weight 16896 16896 -
+CHECK long_memory.proj_out.weight 16384 16384 -
+CHECK attention_norm.weight 128 128 -
+CHECK feed_forward.w1.weight 32768 32768 -
+CHECK feed_forward.w3.weight 32768 32768 -
+CHECK feed_forward.w2.weight 32768 32768 -
+CHECK ffn_norm.weight 128 128 -
+CHECK upload_w 200704 200704 -
+CHECK upload_g 200704 200704 -
+PARAM step w short_memory.value_interp 0 4 4 4
+PARAM step w short_memory.bandwidth_bias 4 8 4 4
+PARAM step w short_memory.bandwidth_scale 8 12 4 4
+PARAM step w short_memory.bandwidth_exponent 12 16 4 4
+PARAM step w short_memory.value_scale 16 20 4 4
+PARAM step w short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM step w short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM step w short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM step w long_memory.value_interp 50708 50712 4 4
+PARAM step w long_memory.bandwidth_bias 50712 50716 4 4
+PARAM step w long_memory.bandwidth_scale 50716 50720 4 4
+PARAM step w long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM step w long_memory.value_scale 50724 50728 4 4
+PARAM step w long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM step w long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM step w long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM step w attention_norm.weight 101416 101544 128 128
+PARAM step w feed_forward.w1.weight 101544 134312 32768 32768
+PARAM step w feed_forward.w3.weight 134312 167080 32768 32768
+PARAM step w feed_forward.w2.weight 167080 199848 32768 32768
+PARAM step w ffn_norm.weight 199848 199976 128 128
+FIELD step w 199976 199976 21 21 -
+PARAM step m short_memory.value_interp 0 4 4 4
+PARAM step m short_memory.bandwidth_bias 4 8 4 4
+PARAM step m short_memory.bandwidth_scale 8 12 4 4
+PARAM step m short_memory.bandwidth_exponent 12 16 4 4
+PARAM step m short_memory.value_scale 16 20 4 4
+PARAM step m short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM step m short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM step m short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM step m long_memory.value_interp 50708 50712 4 4
+PARAM step m long_memory.bandwidth_bias 50712 50716 4 4
+PARAM step m long_memory.bandwidth_scale 50716 50720 4 4
+PARAM step m long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM step m long_memory.value_scale 50724 50728 4 4
+PARAM step m long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM step m long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM step m long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM step m attention_norm.weight 101416 101544 128 128
+PARAM step m feed_forward.w1.weight 101544 134312 32768 32768
+PARAM step m feed_forward.w3.weight 134312 167080 32768 32768
+PARAM step m feed_forward.w2.weight 167080 199848 32768 32768
+PARAM step m ffn_norm.weight 199848 199976 128 128
+FIELD step m 199976 199976 21 21 -
+PARAM step v short_memory.value_interp 0 4 4 4
+PARAM step v short_memory.bandwidth_bias 4 8 4 4
+PARAM step v short_memory.bandwidth_scale 8 12 4 4
+PARAM step v short_memory.bandwidth_exponent 12 16 4 4
+PARAM step v short_memory.value_scale 16 20 4 4
+PARAM step v short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM step v short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM step v short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM step v long_memory.value_interp 50708 50712 4 4
+PARAM step v long_memory.bandwidth_bias 50712 50716 4 4
+PARAM step v long_memory.bandwidth_scale 50716 50720 4 4
+PARAM step v long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM step v long_memory.value_scale 50724 50728 4 4
+PARAM step v long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM step v long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM step v long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM step v attention_norm.weight 101416 101544 128 128
+PARAM step v feed_forward.w1.weight 101544 134312 32768 32768
+PARAM step v feed_forward.w3.weight 134312 167080 32768 32768
+PARAM step v feed_forward.w2.weight 167080 199848 32768 32768
+PARAM step v ffn_norm.weight 199848 199976 128 128
+FIELD step v 199976 199976 21 21 -
+DONE hybrid step 1

@@ -74,7 +74,7 @@ def fused(a, b, c):
             for x, y in zip(b.flatten().tolist(), c.flatten().tolist())
         ],
         dtype=torch.float32,
-    ).reshape(SHAPE)
+    ).reshape(b.shape)
 
 
 def update(state, co, mac, sqrt, div):
