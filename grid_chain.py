@@ -10,6 +10,7 @@ if __name__ == "__main__":
     p.add_argument("out", type=Path)
     p.add_argument("--steps", type=int, choices=range(1, 101), default=3)
     p.add_argument("--device-root", action="store_true")
+    p.add_argument("--device-power", action="store_true")
     args = p.parse_args()
     rt = open_device()
     try:
@@ -18,11 +19,18 @@ if __name__ == "__main__":
             from device_profile import Root
 
             root = Root(rt.device)
+        power = None
+        if args.device_power:
+            if root is None:
+                raise ValueError("enable device root with device power")
+            from power_tt import Power
+
+            power = Power(rt.device)
         previous = None
         for n in range(1, args.steps + 1):
             folder = args.out / f"step{n}"
             folder.mkdir()
-            run(rt, n, previous, folder, device_root=root)
+            run(rt, n, previous, folder, device_root=root, device_power=power)
             previous = folder / "result.safetensors"
     finally:
         rt.close()

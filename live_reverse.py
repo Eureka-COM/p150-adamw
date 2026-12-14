@@ -30,7 +30,9 @@ def source(path):
     return load_file(path)
 
 
-def backward(rt, number, make, front, folder, *, resident=None, window=None):
+def backward(
+    rt, number, make, front, folder, *, resident=None, window=None, factors=None
+):
     tape = capture(number, factory=make)
     if resident is not None:
         from linked_memory import validate
@@ -43,7 +45,15 @@ def backward(rt, number, make, front, folder, *, resident=None, window=None):
     if window is not None:
         # No projected CPU keys are available to reconstruct the forward scan.
         del tape["kf"]
+    if factors is not None:
+        if resident is None:
+            raise ValueError("forward tensors required")
+        for key in ("beta", "gain"):
+            require(key, rt.chips(getattr(factors, key)), tape.pop(key))
+        resident = dict(resident, beta=factors.beta, gain=factors.gain)
+        print("POWER REVERSE", number, flush=True)
     op = Projection(rt, tape, resident=resident)
+    op.factors = factors
     dc = front["dcore"]
     require("dcore", dc, tape["dcore"])
     print("DCORE", number, digest(dc), flush=True)

@@ -11,7 +11,7 @@ from audit_linked import verify_step
 from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
 
 
-def sections(lines, count, prefix, *, device_root=False):
+def sections(lines, count, prefix, *, device_root=False, device_power=False):
     check(1 <= count <= 100, "range")
     check(filtered(lines, "TARGET ") == ["TARGET 1chip [0]"], "route")
     check(
@@ -69,6 +69,22 @@ def sections(lines, count, prefix, *, device_root=False):
         len(filtered(lines, "EXACT profile.")) == (count if device_root else 0),
         "root comparisons",
     )
+    check(not device_power or device_root, "power requires root")
+
+    def power_events(seq):
+        return [
+            l
+            for l in seq
+            if l.lstrip().startswith("POWER ")
+            or (
+                l.lstrip().startswith("KEY ")
+                and any(k in l for k in (".beta ", ".gain "))
+            )
+        ]
+
+    check(
+        len(power_events(lines)) == (6 * count if device_power else 0), "power events"
+    )
     start = 0
     for n in range(1, count + 1):
         end = lines.index(f"DONE LINKED {n}") + 1
@@ -99,6 +115,24 @@ def sections(lines, count, prefix, *, device_root=False):
             ],
             "grid execution",
         )
+        if device_power:
+            expected = [
+                f"POWER FORWARD {n}",
+                "KEY short.beta 256 256 -",
+                "KEY short.gain 4 4 -",
+                "KEY long.beta 256 256 -",
+                "KEY long.gain 4 4 -",
+                f"POWER REVERSE {n}",
+            ]
+            check(
+                power_events(part) == expected
+                and part.index(f"BEGIN LINKED {n}")
+                < part.index(expected[0])
+                < part.index("EXP GRID 128")
+                < part.index(expected[1])
+                and part.index(expected[-1]) < part.index(f"DEVICE ROOT {n}"),
+                "power order",
+            )
         if device_root:
             check(
                 filtered(
@@ -122,7 +156,7 @@ def sections(lines, count, prefix, *, device_root=False):
         start = end
 
 
-def audit(folder, base, count, prefix=False, *, device_root=False):
+def audit(folder, base, count, prefix=False, *, device_root=False, device_power=False):
     earlier = base / "series19/records/1/g319-effect1-130159/result.safetensors"
     check(
         sha(earlier)
@@ -138,7 +172,9 @@ def audit(folder, base, count, prefix=False, *, device_root=False):
     ]
     lines = (folder / "raw.log").read_text().splitlines()
     previous = expected = None
-    for n, part in sections(lines, count, prefix, device_root=device_root):
+    for n, part in sections(
+        lines, count, prefix, device_root=device_root, device_power=device_power
+    ):
         path = folder / f"step{n}"
         verify_step(part, path, n, previous, expected)
         previous = path / "result.safetensors"
@@ -171,6 +207,14 @@ if __name__ == "__main__":
     p.add_argument("count", type=int)
     p.add_argument("--prefix", action="store_true")
     p.add_argument("--device-root", action="store_true")
+    p.add_argument("--device-power", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
-    audit(args.folder, args.base, args.count, args.prefix, device_root=args.device_root)
+    audit(
+        args.folder,
+        args.base,
+        args.count,
+        args.prefix,
+        device_root=args.device_root,
+        device_power=args.device_power,
+    )

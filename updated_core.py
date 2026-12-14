@@ -14,7 +14,9 @@ from projection_bits import pack, refined_mac, unpack, weights
 
 
 @torch.no_grad()
-def run(rt, make, number, *, device_read=True, cache=None, retain_scan=False):
+def run(
+    rt, make, number, *, device_read=True, cache=None, retain_scan=False, factors=None
+):
     net, ctx, x = make(None)
     layer = net[0]
     data, _ = stack_study.batch(x, number)
@@ -79,6 +81,9 @@ def run(rt, make, number, *, device_read=True, cache=None, retain_scan=False):
                     device_read=device_read,
                     cache=fields,
                     scan_state=scan_state,
+                    head_pair=factors.branch(rt, index)
+                    if factors is not None
+                    else None,
                 )
             )
         )

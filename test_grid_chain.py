@@ -43,6 +43,35 @@ class TestGrid(unittest.TestCase):
             "DONE LIVE UPDATE 1",
         ]
         valid = lines[:-2] + root + lines[-2:]
+        powered = (
+            valid[:2]
+            + ["POWER FORWARD 1"]
+            + valid[2:5]
+            + [
+                "KEY short.beta 256 256 -",
+                "KEY short.gain 4 4 -",
+                "KEY long.beta 256 256 -",
+                "KEY long.gain 4 4 -",
+                "POWER REVERSE 1",
+            ]
+            + valid[5:]
+        )
+        self.assertEqual(
+            len(list(sections(powered, 1, True, device_root=True, device_power=True))),
+            1,
+        )
+        for i in [2, 6, 7, 8, 9, 10]:
+            for change in ([], [" " + powered[i]], [powered[i]] * 2):
+                with self.assertRaises(ValueError):
+                    list(
+                        sections(
+                            powered[:i] + change + powered[i + 1 :],
+                            1,
+                            True,
+                            device_root=True,
+                            device_power=True,
+                        )
+                    )
         self.assertEqual(len(list(sections(valid, 1, True, device_root=True))), 1)
         with self.assertRaises(ValueError):
             list(sections(valid, 1, True))

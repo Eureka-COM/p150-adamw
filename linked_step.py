@@ -39,20 +39,30 @@ def resume(previous, n):
     return read_state(previous, digest(*states.values()))
 
 
-def run(rt, n, previous, folder, *, device_root=None):
+def run(rt, n, previous, folder, *, device_root=None, device_power=None):
     state = resume(previous, n)
     make = factory_for(state[0])
     print("BEGIN LINKED", n, flush=True)
     cache = {}
-    cores, window = memory(rt, make, n, cache=cache, retain_scan=True)
+    factors = None
+    if device_power is not None:
+        from device_heads import for_model
+
+        layers, ctx, _ = make(None)
+        factors = for_model(rt, device_power, layers[0], ctx)
+        print("POWER FORWARD", n, flush=True)
+    cores, window = memory(rt, make, n, cache=cache, retain_scan=True, factors=factors)
     resident = combine(rt, cache)
     # Retain the original device tensor rather than the reconstructed pair.
     resident["state"] = window.state
     fields = validate(rt, resident, capture(n, factory=make), "produce")
     save(folder / "forward.safetensors", dict(cores=cores, **fields))
-    first = front(rt, n, make, cores=cores, resident=resident)
+    front_values = resident if factors is None else dict(resident, gain=factors.gain)
+    first = front(rt, n, make, cores=cores, resident=front_values)
     save(folder / "front.safetensors", first)
-    backward(rt, n, make, first, folder, resident=resident, window=window)
+    backward(
+        rt, n, make, first, folder, resident=resident, window=window, factors=factors
+    )
     update(
         rt,
         n,
