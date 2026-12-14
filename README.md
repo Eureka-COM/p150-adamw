@@ -1,5 +1,7 @@
 # p150a | AdamW
 
+[第14回　AdamW単体の100更新・50＋50更新のビット照合](MOJO_UPDATE.md) ・ [単体結果](series14.log) ・ [各更新の記録](sequence.log)
+
 ## 第5回の検証
 
 [結果](series5.log) ・ [実装](batch_restart.py) ・ Windowsの p150-windows で `study.cmd adamw-batches`
