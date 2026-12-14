@@ -11,15 +11,28 @@ from audit_linked import verify_step
 from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
 
 
-def sections(lines, count, prefix):
+def sections(lines, count, prefix, *, device_root=False):
     check(1 <= count <= 100, "range")
     check(filtered(lines, "TARGET ") == ["TARGET 1chip [0]"], "route")
     check(
         not any(
             "Traceback (" in l
+            or "TT_FATAL" in l
+            or " ERROR:" in l
+            or "signal 15:" in l
             or l.lstrip() != l
             and l.lstrip().startswith(
-                ("BEGIN ", "DONE ", "MATCH ", "SOURCE ", "EXIT ", "INITIAL ", "EXP ")
+                (
+                    "DEVICE ROOT ",
+                    "EXACT profile.",
+                    "BEGIN ",
+                    "DONE ",
+                    "MATCH ",
+                    "SOURCE ",
+                    "EXIT ",
+                    "INITIAL ",
+                    "EXP ",
+                )
             )
             for l in lines
         ),
@@ -46,6 +59,15 @@ def sections(lines, count, prefix):
         len(filtered(lines, "EXP ")) == count
         and len(filtered(lines, "MATCH ")) == 2 * count - 1,
         "extra events",
+    )
+    check(
+        filtered(lines, "DEVICE ROOT ")
+        == ([f"DEVICE ROOT {n}" for n in range(1, count + 1)] if device_root else []),
+        "profile mode",
+    )
+    check(
+        len(filtered(lines, "EXACT profile.")) == (count if device_root else 0),
+        "root comparisons",
     )
     start = 0
     for n in range(1, count + 1):
@@ -77,11 +99,30 @@ def sections(lines, count, prefix):
             ],
             "grid execution",
         )
+        if device_root:
+            check(
+                filtered(
+                    part,
+                    (
+                        "DEVICE LOSS ",
+                        "EXACT profile.",
+                        "DEVICE ROOT ",
+                        "DONE LIVE UPDATE ",
+                    ),
+                )
+                == [
+                    f"DEVICE LOSS {n}",
+                    "EXACT profile.sqrt 200704 200704 -",
+                    f"DEVICE ROOT {n}",
+                    f"DONE LIVE UPDATE {n}",
+                ],
+                "profile ordering",
+            )
         yield n, part
         start = end
 
 
-def audit(folder, base, count, prefix=False):
+def audit(folder, base, count, prefix=False, *, device_root=False):
     earlier = base / "series19/records/1/g319-effect1-130159/result.safetensors"
     check(
         sha(earlier)
@@ -97,7 +138,7 @@ def audit(folder, base, count, prefix=False):
     ]
     lines = (folder / "raw.log").read_text().splitlines()
     previous = expected = None
-    for n, part in sections(lines, count, prefix):
+    for n, part in sections(lines, count, prefix, device_root=device_root):
         path = folder / f"step{n}"
         verify_step(part, path, n, previous, expected)
         previous = path / "result.safetensors"
@@ -129,6 +170,7 @@ if __name__ == "__main__":
     p.add_argument("base", type=Path)
     p.add_argument("count", type=int)
     p.add_argument("--prefix", action="store_true")
+    p.add_argument("--device-root", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
-    audit(args.folder, args.base, args.count, args.prefix)
+    audit(args.folder, args.base, args.count, args.prefix, device_root=args.device_root)

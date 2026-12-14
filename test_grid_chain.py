@@ -36,6 +36,27 @@ class TestGrid(unittest.TestCase):
             "MATCH 1",
             "DONE LINKED 1",
         ]
+        root = [
+            "DEVICE LOSS 1",
+            "EXACT profile.sqrt 200704 200704 -",
+            "DEVICE ROOT 1",
+            "DONE LIVE UPDATE 1",
+        ]
+        valid = lines[:-2] + root + lines[-2:]
+        self.assertEqual(len(list(sections(valid, 1, True, device_root=True))), 1)
+        with self.assertRaises(ValueError):
+            list(sections(valid, 1, True))
+        for wrong in (
+            [],
+            root[1:],
+            root[::-1],
+            root + root,
+            [" " + root[0]] + root[1:],
+        ):
+            with self.assertRaises(ValueError):
+                list(
+                    sections(lines[:-2] + wrong + lines[-2:], 1, True, device_root=True)
+                )
         self.assertEqual(len(list(sections(lines, 1, True))), 1)
         self.assertEqual(len(list(sections(lines + ["EXIT 0"], 1, False))), 1)
         for part in (
