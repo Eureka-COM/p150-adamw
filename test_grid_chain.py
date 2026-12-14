@@ -1,0 +1,51 @@
+"""Reject cross-run, partial, duplicated and failed grid-chain evidence."""
+
+import unittest
+
+import torch
+
+from audit_grid_chain import sections
+from linked_step import resume
+from live_update import reference
+
+
+class TestGrid(unittest.TestCase):
+    def test_initial(self):
+        state = resume(None, 1)
+        reference_state, *_ = reference(1)
+        for x, y in zip(state, reference_state, strict=True):
+            self.assertTrue(torch.equal(x.view(torch.int32), y.view(torch.int32)))
+            self.assertFalse(x[199976:].view(torch.int32).any())
+        self.assertFalse(state[1].view(torch.int32).any())
+        self.assertFalse(state[2].view(torch.int32).any())
+        for p, n in ((None, 0), (None, 2), ("prior", 1)):
+            with self.assertRaises(ValueError):
+                resume(p, n)
+
+    def test_log(self):
+        lines = [
+            "TARGET 1chip [0]",
+            "BEGIN LINKED 1",
+            "EXP GRID 128",
+            "DOT scan.forward 32 32",
+            "WINDOW FORWARD " + "a" * 64,
+            "DOT scan.du 32 32",
+            "DOT scan.da 32 32",
+            "FF dlog 768 768 -",
+            "WINDOW REVERSE",
+            "MATCH 1",
+            "DONE LINKED 1",
+        ]
+        self.assertEqual(len(list(sections(lines, 1, True))), 1)
+        self.assertEqual(len(list(sections(lines + ["EXIT 0"], 1, False))), 1)
+        for part in (
+            lines,
+            lines + ["EXIT 1"],
+            lines + ["EXIT 0", "EXIT 0"],
+            lines + ["EXP GRID 128", "EXIT 0"],
+            ["Traceback ("] + lines + ["EXIT 0"],
+            lines[:2] + lines[3:] + ["EXIT 0"],
+            lines[:2] + [lines[3], lines[2]] + lines[4:] + ["EXIT 0"],
+        ):
+            with self.assertRaises(ValueError):
+                list(sections(part, 1, False))

@@ -3,6 +3,8 @@
 import argparse
 from pathlib import Path
 
+import torch
+
 from linked_memory import combine, validate
 from live_batch import (
     capture,
@@ -12,6 +14,7 @@ from live_batch import (
     open_device,
     read_state,
     save,
+    stack_study,
 )
 from live_reverse import backward, source
 from live_update import match
@@ -20,7 +23,15 @@ from updated_core import run as memory
 
 
 def resume(previous, n):
-    if not 3 <= n <= 100:
+    if n == 1 and previous is None:
+        layers, _, _ = stack_study.build(None)
+        w = torch.cat([p.detach().flatten() for p in layers[0].parameters()])
+        if w.numel() != 199976 or not torch.isfinite(w).all():
+            raise ValueError("initial weights")
+        w = torch.nn.functional.pad(w, (0, 728))
+        print("INITIAL", digest(w), flush=True)
+        return [w, torch.zeros_like(w), torch.zeros_like(w)]
+    if not 2 <= n <= 100 or previous is None:
         raise ValueError("step range")
     record = source(previous)
     states = {k: record[k] for k in ("w", "m", "v")}

@@ -82,9 +82,21 @@ def step(logs, prior, n):
 
 
 def verify_step(lines, path, n, previous, expected):
-    check(sha(previous) == expected, "prior file")
-    prev = state_hash(load_file(previous))
-    check(filtered(lines, "PREVIOUS ") == ["PREVIOUS " + prev], "prior state")
+    if n == 1:
+        check(previous is None and expected is None, "unexpected predecessor")
+        check(not filtered(lines, "PREVIOUS "), "unexpected prior state")
+        check(
+            filtered(lines, "INITIAL ")
+            == [
+                "INITIAL e103a9b8e571f58e2b002e8b38b1e4cbdb626c0c891beb68bfcd35be965cff86"
+            ],
+            "initial weights",
+        )
+    else:
+        check(sha(previous) == expected, "prior file")
+        prev = state_hash(load_file(previous))
+        check(filtered(lines, "PREVIOUS ") == ["PREVIOUS " + prev], "prior state")
+        check(not filtered(lines, "INITIAL "), "unexpected reset")
 
     def get(name):
         file = path / (name + ".safetensors")
@@ -99,7 +111,7 @@ def verify_step(lines, path, n, previous, expected):
     check(
         filtered(lines, "SOURCE ")
         == [
-            "SOURCE result.safetensors " + expected,
+            *(["SOURCE result.safetensors " + expected] if n > 1 else []),
             "SOURCE back.safetensors " + sha(path / "back.safetensors"),
         ],
         "inputs",
@@ -150,7 +162,7 @@ def verify_step(lines, path, n, previous, expected):
     check(filtered(lines, ("PARAM ", "FIELD ")) == fields, "state rows")
     check(filtered(lines, "STATE ") == [f"STATE {n} " + state_hash(result)], "state")
     baseline = filtered((HERE / "series16.log").read_text().splitlines(), "MATCH ")
-    check(filtered(lines, "MATCH ") == baseline[n - 2 : n], "baseline")
+    check(filtered(lines, "MATCH ") == baseline[max(0, n - 2) : n], "baseline")
     stamp = digest(*(result[k] for k in ("loss", "g", *FIELDS)))
     check(
         f"MATCH {n} {result['loss'].view(torch.int32).item():08x} {N} {stamp}"

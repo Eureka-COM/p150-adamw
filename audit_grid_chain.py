@@ -1,0 +1,134 @@
+"""Verify a first-to-last grid run or an explicitly marked completed prefix."""
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+from safetensors.torch import load_file
+
+from audit_linked import verify_step
+from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
+
+
+def sections(lines, count, prefix):
+    check(1 <= count <= 100, "range")
+    check(filtered(lines, "TARGET ") == ["TARGET 1chip [0]"], "route")
+    check(
+        not any(
+            "Traceback (" in l
+            or l.lstrip() != l
+            and l.lstrip().startswith(
+                ("BEGIN ", "DONE ", "MATCH ", "SOURCE ", "EXIT ", "INITIAL ", "EXP ")
+            )
+            for l in lines
+        ),
+        "corrupt execution",
+    )
+    check(
+        filtered(lines, "DONE LINKED ")
+        == [f"DONE LINKED {n}" for n in range(1, count + 1)],
+        "sequence",
+    )
+    if prefix:
+        check(
+            not filtered(lines, "EXIT ") and lines[-1] == f"DONE LINKED {count}",
+            "prefix boundary",
+        )
+    else:
+        check(filtered(lines, "EXIT ") == ["EXIT 0"] and lines[-1] == "EXIT 0", "exit")
+    check(
+        filtered(lines, "BEGIN LINKED ")
+        == [f"BEGIN LINKED {n}" for n in range(1, count + 1)],
+        "starts",
+    )
+    check(
+        len(filtered(lines, "EXP ")) == count
+        and len(filtered(lines, "MATCH ")) == 2 * count - 1,
+        "extra events",
+    )
+    start = 0
+    for n in range(1, count + 1):
+        end = lines.index(f"DONE LINKED {n}") + 1
+        part = lines[start:end]
+        (window,) = filtered(part, "WINDOW FORWARD ")
+        check(
+            filtered(
+                part,
+                (
+                    "BEGIN LINKED ",
+                    "EXP ",
+                    "DOT scan.",
+                    "WINDOW ",
+                    "FF dlog ",
+                    "DONE LINKED ",
+                ),
+            )
+            == [
+                f"BEGIN LINKED {n}",
+                "EXP GRID 128",
+                "DOT scan.forward 32 32",
+                window,
+                "DOT scan.du 32 32",
+                "DOT scan.da 32 32",
+                "FF dlog 768 768 -",
+                "WINDOW REVERSE",
+                f"DONE LINKED {n}",
+            ],
+            "grid execution",
+        )
+        yield n, part
+        start = end
+
+
+def audit(folder, base, count, prefix=False):
+    earlier = base / "series19/records/1/g319-effect1-130159/result.safetensors"
+    check(
+        sha(earlier)
+        == "39213d29934606b89b940265d7400f5d36118f8c2aca1be4315afaf41e0a6eb0",
+        "historical first step",
+    )
+    ref = load_file(earlier)
+    gold = [
+        json.loads(l)
+        for l in (HERE.parent / "p150-distributed/gold23.jsonl")
+        .read_text()
+        .splitlines()
+    ]
+    lines = (folder / "raw.log").read_text().splitlines()
+    previous = expected = None
+    for n, part in sections(lines, count, prefix):
+        path = folder / f"step{n}"
+        verify_step(part, path, n, previous, expected)
+        previous = path / "result.safetensors"
+        expected = sha(previous)
+        data = load_file(previous)
+        witness = gold[n - 1]
+        check(witness["n"] == n and state_hash(data) == witness["state"], "CPU state")
+        check(
+            digest(data["loss"], data["g"], *(data[k] for k in FIELDS))
+            == witness["match"],
+            "CPU record",
+        )
+        for key in ("out", "dx"):
+            check(digest(data[key]) == witness[key], key)
+        if n == 1:
+            check(
+                filtered(part, "INITIAL ") == ["INITIAL " + digest(ref["initial"])],
+                "initial",
+            )
+            for k in ("dx", "g", *FIELDS):
+                same(ref[k], data[k], k)
+        print("GRID CHECKED", n, expected, flush=True)
+    print("PASS PREFIX" if prefix else "PASS FINAL", count)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("folder", type=Path)
+    p.add_argument("base", type=Path)
+    p.add_argument("count", type=int)
+    p.add_argument("--prefix", action="store_true")
+    args = p.parse_args()
+    torch.set_num_threads(1)
+    audit(args.folder, args.base, args.count, args.prefix)

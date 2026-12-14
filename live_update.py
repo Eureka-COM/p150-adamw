@@ -55,7 +55,7 @@ def reference(n):
         ]
         return F.pad(torch.cat(parts), (0, PADDED - N))
 
-    if not 2 <= n <= 100:
+    if not 1 <= n <= 100:
         raise ValueError("step")
     for i in range(1, n + 1):
         opt.zero_grad(set_to_none=True)
@@ -65,7 +65,11 @@ def reference(n):
         loss = F.mse_loss(out, target)
         loss.backward()
         if i == n:
-            prev = [pack(key) for key in KEYS]
+            if n == 1:
+                w = pack("w")
+                prev = [w, torch.zeros_like(w), torch.zeros_like(w)]
+            else:
+                prev = [pack(key) for key in KEYS]
             _, grad, spans = _flatten(model)
         opt.step()
         if any(opt.state[p]["step"].item() != i for p in model.parameters()):
