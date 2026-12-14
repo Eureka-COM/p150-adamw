@@ -37,7 +37,7 @@ def install(layer, spans, w):
         if name != actual or i != cursor or j - i != p.numel():
             raise ValueError("layout")
         cursor = j
-    if cursor != N or not torch.isfinite(w).all() or w[N:].count_nonzero():
+    if cursor != N or not torch.isfinite(w).all() or w[N:].view(torch.int32).any():
         raise ValueError("state")
     with torch.no_grad():
         for (_, p), (_, start, end) in zip(params, spans, strict=True):
@@ -70,7 +70,7 @@ def validate_state(state):
             value.dtype != torch.float32
             or value.shape != (PADDED,)
             or not torch.isfinite(value).all()
-            or value[N:].count_nonzero()
+            or value[N:].view(torch.int32).any()
         ):
             raise ValueError(key)
 
@@ -129,6 +129,17 @@ def run(steps, at=50, checkpoint=None, resume=None, simple=False):
     def const(c):
         return put(torch.tensor(c, dtype=torch.float32))
 
+    nonce = os.environ.get("G3_AUDIT_NONCE")
+    if nonce:
+        role = "resume" if resume else "checkpoint"
+        print(
+            "PROCESS",
+            role,
+            nonce,
+            os.getpid(),
+            hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            flush=True,
+        )
     print("SECOND_MOMENT", "simple" if simple else "refined", flush=True)
     prev = {}
     try:
@@ -173,14 +184,20 @@ def run(steps, at=50, checkpoint=None, resume=None, simple=False):
             validate_state(prev)
             if not compare(f"update{step}", prev, after, spans):
                 raise ValueError(f"mismatch at {step}")
+            fingerprint = digest(loss, live_g, *(prev[k] for k in KEYS))
             print(
                 "MATCH",
                 step,
                 format(loss.view(torch.int32).item(), "08x"),
                 N,
-                digest(loss, live_g, *(prev[k] for k in KEYS)),
+                fingerprint,
                 flush=True,
             )
+            if nonce:
+                tag = hashlib.sha256(
+                    f"{nonce}/{step}/{fingerprint}".encode()
+                ).hexdigest()
+                print("RUN_STEP", step, tag, flush=True)
             if checkpoint and step == at:
                 save_state(checkpoint, at, spans, prev)
                 print("SAVED", at, digest(*(prev[k] for k in KEYS)), flush=True)

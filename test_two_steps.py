@@ -58,7 +58,7 @@ class ResumeTest(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 validate_state(invalid)
-        for ix, value in ((0, float("inf")), (N, 1.0)):
+        for ix, value in ((0, float("inf")), (N, 1.0), (N, -0.0)):
             w = state["w"].clone()
             w[ix] = value
             with self.assertRaises(ValueError):
@@ -100,3 +100,59 @@ class ResumeTest(unittest.TestCase):
                 path.write_text("\n".join(bad))
                 with self.assertRaises(ValueError):
                     audit(path, True, spans)
+
+    def test_bad_loss_and_digest(self):
+        from audit_steps import parse
+
+        spans = self.first[5]
+        rows = ["BEGIN 1"]
+        for key in KEYS:
+            for name, i, j in spans:
+                rows.append(f"PARAM update1 {key} {name} {i} {j} {j - i} {j - i}")
+            rows.append(f"FIELD update1 {key} {N} {N} 21 21 -")
+        for loss, sha in (
+            ("7fc00000", "a"),
+            ("7f800000", "a"),
+            ("bf800000", "a"),
+            ("3f800000", "0"),
+        ):
+            with self.assertRaisesRegex(ValueError, "invalid MSE or digest"):
+                parse(rows + [f"MATCH 1 {loss} {N} " + sha * 64], False, spans)
+
+    def test_reject_copied_run_tags_and_errors(self):
+        from audit_steps import read_run, sha
+
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            nonce = "1" * 32
+            code = "2" * 64
+            digest = "3" * 64
+            tag = sha(f"{nonce}/51/{digest}".encode())
+            rows = [
+                "TTSimTTDevice chip_id=0 PCI",
+                f"PROCESS resume {nonce} 101 {code}",
+                "SECOND_MOMENT refined",
+                f"MATCH 51 3f800000 {N} {digest}",
+                "RUN_STEP 51 " + tag,
+                "DONE real steps 50",
+                "Cluster destructor completed",
+            ]
+
+            def read(lines):
+                data = "\n".join(lines).encode()
+                (base / "resume.raw").write_bytes(data)
+                return read_run(
+                    base, "resume", f"resume {nonce} {code} 0 {sha(data)}", code
+                )
+
+            self.assertEqual(read(rows)[0], (nonce, "101"))
+            for i, value in (
+                (0, "unknown"),
+                (1, rows[1].replace(nonce, "4" * 32)),
+                (2, "SECOND_MOMENT simple"),
+                (4, "RUN_STEP 51 " + sha(f"{'4' * 32}/51/{digest}".encode())),
+                (6, "Traceback"),
+                (6, " DONE forged"),
+            ):
+                with self.assertRaises(ValueError):
+                    read(rows[:i] + [value] + rows[i + 1 :])

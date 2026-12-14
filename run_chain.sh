@@ -9,9 +9,5 @@ export HF_HUB_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
 log=$(mktemp -d "$features/logs/update16-XXXXXXXX")
 echo "$log"
 cd "$features/../generated/stability-146O631e"
-for action in checkpoint resume;do
-  nice -n 10 timeout 660 python3 tools/bh_dev.py run -t 1chip -- python -B -u "$here/two_steps.py" --steps 100 "--$action" "$log/step50.safetensors" 2>&1 | tee "$log/$action.raw"
-  grep -E '^(BEGIN |PARAM |FIELD |MATCH |SAVED |RELOADED |DONE )' "$log/$action.raw" > "$log/$action.log"
-done
-nice -n 10 timeout 60 python3 tools/bh_dev.py run -t 1chip -- python -B "$here/audit_steps.py" "$log/checkpoint.log" "$log/resume.log"
-grep -hE '^(MATCH |SAVED |RELOADED |DONE )' "$log/checkpoint.log" "$log/resume.log" |diff - "$here/series16.log"
+bash "$here/record_chain.sh" "$log"
+nice -n 10 timeout 60 python3 tools/bh_dev.py run -t 1chip -- python -B "$here/audit_steps.py" "$log"
