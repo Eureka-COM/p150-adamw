@@ -30,7 +30,17 @@ def run(
     net, ctx, x = make(None)
     layer = net[0]
     data, _ = stack_study.batch(x, number)
-    h = norm(rt, rt.rep(data.unsqueeze(1)), layer.attention_norm)
+    views = getattr(transfers, "weights", None)
+    weight = (
+        None
+        if views is None
+        else views.take(
+            rt,
+            "attention_norm.weight",
+            layer.attention_norm.weight.detach().view(1, 1, 1, 128),
+        )
+    )
+    h = norm(rt, rt.rep(data.unsqueeze(1)), layer.attention_norm, device_weight=weight)
     gold = layer.attention_norm(data)
     observed_h = rt.chips(h)
     require("normalization", observed_h.squeeze(1), gold)
@@ -44,7 +54,7 @@ def run(
     result = dot(
         rt,
         h,
-        rt.rep(w),
+        rt.rep(w) if views is None else views.take(rt, "projection", w),
         "input.projection",
         mac=lambda a, b, c: refined_mac(tt, a, b, c),
     )
@@ -103,6 +113,7 @@ def run(
             cache=fields,
             scan_state=scan_state,
             shifts=shifts,
+            weights=views,
             visibility=factors.visibility.branch(rt, index)
             if factors is not None and factors.visibility is not None
             else None,

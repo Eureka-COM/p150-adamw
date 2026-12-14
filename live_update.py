@@ -96,10 +96,13 @@ def assembled(rt, n, make, front, back, *, device_loss=False, transfers=None):
             return rt.rep(host)
         return transfers.take(rt, n, key, host)
 
+    views = getattr(transfers, "weights", None)
     norm = compute(
         rt,
         rt.rep(data.unsqueeze(1)),
-        rt.rep(model.attention_norm.weight.detach().reshape(1, 1, 1, 128)),
+        rt.rep(model.attention_norm.weight.detach().reshape(1, 1, 1, 128))
+        if views is None
+        else views.again(rt, "attention_norm.weight"),
         take("dh", back["dh"]),
         skip=take("skip", front["skip"]),
     )

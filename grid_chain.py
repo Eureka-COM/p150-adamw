@@ -21,7 +21,10 @@ if __name__ == "__main__":
     p.add_argument("--device-layer", action="store_true")
     p.add_argument("--device-grad", action="store_true")
     p.add_argument("--device-states", action="store_true")
+    p.add_argument("--device-weights", action="store_true")
     args = p.parse_args()
+    if args.device_weights and not args.device_states:
+        p.error("device weights require state carry")
     if args.device_states and not args.device_grad:
         p.error("device states require device gradients")
     if args.device_grad and not args.device_layer:
@@ -75,6 +78,7 @@ if __name__ == "__main__":
                 device_layer=args.device_layer,
                 device_grad=args.device_grad,
                 carry=carry,
+                device_weights=args.device_weights,
                 device_projection=args.device_projection,
             )
             previous = folder / "result.safetensors"

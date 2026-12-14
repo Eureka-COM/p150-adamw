@@ -10,6 +10,7 @@ from safetensors.torch import load_file
 from audit_linked import verify_step
 from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
 from audit_packed import INITIAL, verify_states
+from audit_weights import verify_weights
 
 
 def verify_projection(rows, n):
@@ -440,6 +441,7 @@ def audit(
     device_layer=False,
     device_grad=False,
     device_states=False,
+    device_weights=False,
     first=1,
     previous=None,
     expected=None,
@@ -466,6 +468,12 @@ def audit(
         raw = data
     lines = raw.decode().splitlines()
     check(not device_states or device_grad, "state carry requires gradients")
+    check(not device_weights or device_states, "weights require carry")
+    check(
+        sum(r.lstrip().startswith("WEIGHTS") for r in lines)
+        == (16 * (count - first + 1) if device_weights else 0),
+        "weight markers",
+    )
     check(
         sum(r.lstrip().startswith("ADAM ") for r in lines)
         == (2 * (count - first + 1) if device_states else 0),
@@ -489,6 +497,10 @@ def audit(
         verify_step(part, path, n, previous, expected)
         verify_layer(part, n, path, device_layer)
         verify_pack(part, n, path, device_grad)
+        if device_weights:
+            verify_weights(
+                part, n, first, ref["initial"] if n == 1 else load_file(previous)["w"]
+            )
         previous = path / "result.safetensors"
         expected = sha(previous)
         data = load_file(previous)
@@ -533,6 +545,7 @@ if __name__ == "__main__":
     p.add_argument("--device-layer", action="store_true")
     p.add_argument("--device-grad", action="store_true")
     p.add_argument("--device-states", action="store_true")
+    p.add_argument("--device-weights", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -552,5 +565,6 @@ if __name__ == "__main__":
         device_layer=args.device_layer,
         device_grad=args.device_grad,
         device_states=args.device_states,
+        device_weights=args.device_weights,
         device_projection=args.device_projection,
     )

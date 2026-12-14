@@ -67,6 +67,7 @@ def backward(
         print("POWER REVERSE", number, flush=True)
     op = Projection(rt, tape, resident=resident)
     op.factors = factors
+    op.weight_views = getattr(transfers, "weights", None)
     if shifts is not None:
         from value_shift import join
 

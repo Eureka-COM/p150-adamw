@@ -35,12 +35,14 @@ def fixture(base, n):
     return load_file(f)
 
 
-def run(rt, base):
+def run(rt, base, *, prepare=None):
     prev = resume(None, 1)
     carry = DeviceStates(rt, 1)
     root = Root(rt.device)
     layout = [(k, i, j) for k, (i, j) in spans().items()]
     for n in range(1, 101):
+        if prepare is not None:
+            prepare(rt, carry, n, prev[0])
         data = fixture(base, n)
         g = data["g"]
         buffers = {}
@@ -57,7 +59,10 @@ def run(rt, base):
         match(n, data["loss"], g, result)
         prev = [result[k] for k in KEYS]
         print("REPLAY STATE", n, digest(*prev), flush=True)
-    print("PASS PACK REPLAY 100", flush=True)
+    print(
+        "PASS PACK REPLAY 100" if prepare is None else "PASS VIEW REPLAY 100",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

@@ -56,6 +56,7 @@ def run(
     device_layer=False,
     device_grad=False,
     carry=None,
+    device_weights=False,
 ):
     if device_layer and not device_dcore:
         raise ValueError("layer transfers require dcore")
@@ -75,13 +76,24 @@ def run(
     state = resume(previous, n)
     make = factory_for(state[0])
     print("BEGIN LINKED", n, flush=True)
+    weights = None
+    if device_weights:
+        if not device_grad or carry is None:
+            raise ValueError("weight views need device state and gradients")
+        from weight_views import Weights
+
+        origin, source_weight = carry.for_forward(rt, n, state[0])
+        weights = Weights(rt, n, source_weight, state[0], origin)
+        transfers.weights = weights
     cache = {}
     factors = None
     if device_power is not None:
         from device_heads import for_model
 
         layers, ctx, _ = make(None)
-        factors = for_model(rt, device_power, layers[0], ctx, device_mask=device_mask)
+        factors = for_model(
+            rt, device_power, layers[0], ctx, device_mask=device_mask, weights=weights
+        )
         print("POWER FORWARD", n, flush=True)
     shifts = {} if device_shift else None
     core_cache = {} if device_projection else None
@@ -144,6 +156,8 @@ def run(
     )
     if transfers is not None:
         transfers.finish()
+    if weights is not None:
+        weights.finish()
     print("DONE LINKED", n, flush=True)
 
 
