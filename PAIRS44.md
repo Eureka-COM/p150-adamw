@@ -1,6 +1,6 @@
 # 第44回　後半の連続2更新と、保存勾配での100更新
 
-[検査結果](results44.log) ・ [実勾配の監査](audit_grid_chain.py) ・ [保存勾配の監査](audit_weight_chain.py) ・ [定数の監査](audit_fill.py) ・ [ホスト対照](fills44.tsv)
+[検査結果](results44.log) ・ [実勾配の監査](audit_grid_chain.py) ・ [保存勾配の監査](audit_weight_chain.py) ・ [定数の監査](audit_fill.py) ・ [ホスト対照](fills44.tsv) ・ [定数の出典](THIRD_PARTY.md)
 
 ## 第54・100更新で状態を引き継げるか
 
