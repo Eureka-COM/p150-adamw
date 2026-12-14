@@ -120,3 +120,59 @@ class TestDeviceWeights(unittest.TestCase):
                     write(sample[:i] + replacement + sample[i + 1 :])
                     with self.assertRaises(ValueError):
                         audit(Path(d), data, snap)
+
+    def test_final_environment_and_combined(self):
+        import contextlib
+        import io
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        from audit_weight_chain import ENVIRONMENT, audit, combined_sequence
+
+        steps = ["TARGET 1chip [0]", "INITIAL hash"]
+        for n in range(1, 101):
+            steps.extend(
+                [
+                    f"WEIGHTS START {n} carry hash",
+                    "EXACT next_norm 8192 8192 -",
+                    f"FIXTURE {n} hash",
+                    "EXACT profile.sqrt 200704 200704 -",
+                    f"REPLAY STATE {n} hash",
+                ]
+            )
+        fused = combined_sequence(steps, 100)
+        self.assertEqual(len(fused) - len(steps), 300)
+        with (
+            TemporaryDirectory() as d,
+            patch("audit_weight_chain.expected", return_value=steps),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            log = Path(d) / "raw"
+            for combined, events in ((False, steps), (True, fused)):
+
+                def verify(lines, flag):
+                    log.write_text("\n".join(lines) + "\n")
+                    audit(Path(d), log, combined=flag)
+
+                good = [ENVIRONMENT, *events, "PASS VIEW REPLAY 100", "EXIT 0"]
+                verify(good, combined)
+                with self.assertRaises(ValueError):
+                    verify(good, not combined)
+                for bad in (
+                    [ENVIRONMENT, *good],
+                    ["PASS fabricated", *good],
+                    [ENVIRONMENT + " ", *good[1:]],
+                    [*good[1:-1], ENVIRONMENT, good[-1]],
+                    [*good[:-1], "EXIT 0", "EXIT 0"],
+                    [" SCALARS 1 fake", *good],
+                    ["PASS VIEW REPLAY 100", *good],
+                    good[:-1] + ["EXIT 1"],
+                ):
+                    with self.assertRaises(ValueError):
+                        verify(bad, combined)
+                if combined:
+                    for token in ("FILL ", "FILLED ", "SCALARS "):
+                        j = next(i for i, r in enumerate(good) if r.startswith(token))
+                        with self.assertRaises(ValueError):
+                            verify(good[:j] + good[j + 1 :], True)

@@ -160,6 +160,8 @@ def run(
         transfers.finish()
     if weights is not None:
         weights.finish()
+    if getattr(rt, "g3_fill", None) is not None:
+        rt.g3_fill.finish()
     print("DONE LINKED", n, flush=True)
 
 

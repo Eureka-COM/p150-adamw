@@ -23,7 +23,14 @@ if __name__ == "__main__":
     p.add_argument("--device-states", action="store_true")
     p.add_argument("--device-weights", action="store_true")
     p.add_argument("--device-constants", action="store_true")
+    p.add_argument(
+        "--fill",
+        choices=("host", "device"),
+        help="Trace explicit G3 FP32 literal arrays, generated on host or device",
+    )
     args = p.parse_args()
+    if args.fill and not (args.device_weights and args.device_constants):
+        p.error("fill experiment requires weights and constants")
     if args.device_constants and not args.device_root:
         p.error("device constants require device root")
     if args.device_weights and not args.device_states:
@@ -68,6 +75,10 @@ if __name__ == "__main__":
         for n in range(args.first, args.steps + 1):
             folder = args.out / f"step{n}"
             folder.mkdir()
+            if args.fill:
+                from device_fill import FillLog
+
+                rt.g3_fill = FillLog(rt, n, args.fill)
             run(
                 rt,
                 n,

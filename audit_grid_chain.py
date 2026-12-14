@@ -491,6 +491,7 @@ def audit(
     device_weights=False,
     device_constants=False,
     cpu_transfers=False,
+    fill=None,
     first=1,
     previous=None,
     expected=None,
@@ -516,6 +517,19 @@ def audit(
         check(prefix and data.endswith(b"\n") and raw.startswith(data), "raw prefix")
         raw = data
     lines = raw.decode().splitlines()
+    if fill is not None:
+        from audit_fill import locked_trace, validate
+
+        check(
+            device_weights and device_constants and cpu_transfers,
+            "incomplete fill verification",
+        )
+        validate(lines, first, count, fill, locked_trace(HERE / "fills44.tsv"))
+    else:
+        check(
+            not any(r.lstrip().startswith("FILL") for r in lines),
+            "unexpected device fill",
+        )
     if cpu_transfers:
         check(
             device_layer and device_dcore,
@@ -628,6 +642,7 @@ if __name__ == "__main__":
         action="store_true",
         help="Require all five independent CPU witnesses for each layer handoff",
     )
+    p.add_argument("--fill", choices=("host", "device"))
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -650,5 +665,6 @@ if __name__ == "__main__":
         device_weights=args.device_weights,
         device_constants=args.device_constants,
         cpu_transfers=args.cpu_transfers,
+        fill=args.fill,
         device_projection=args.device_projection,
     )

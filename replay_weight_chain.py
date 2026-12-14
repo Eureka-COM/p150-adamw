@@ -1,6 +1,6 @@
 """Carry TT weights through the next RMSNorm for all 99 archived transitions."""
 
-import sys
+import argparse
 from pathlib import Path
 
 import torch
@@ -42,9 +42,26 @@ def prepare(rt, carry, n, w):
     views.finish()
 
 
+def combined_prepare(rt, carry, n, w):
+    from device_fill import FillLog
+
+    rt.g3_fill = FillLog(rt, n, "device")
+    prepare(rt, carry, n, w)
+    rt.g3_fill.finish()
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path)
+    parser.add_argument("--combined", action="store_true")
+    args = parser.parse_args()
     rt = open_device()
     try:
-        run(rt, Path(sys.argv[1]), prepare=prepare)
+        run(
+            rt,
+            args.base,
+            prepare=combined_prepare if args.combined else prepare,
+            device_constants=args.combined,
+        )
     finally:
         rt.close()
