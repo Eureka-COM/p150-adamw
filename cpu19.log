@@ -1,0 +1,7 @@
+PLATFORM aarch64 2.11.0+cpu 1
+DIFFER 1 root.tt 0 199976
+DIFFER 1 weight.tt 0 199976
+DIFFER 1 weight.wsl 919 199976
+DIFFER 2 root.tt 0 199976
+DIFFER 2 weight.tt 0 199976
+DIFFER 2 weight.wsl 1020 199976

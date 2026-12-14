@@ -1,5 +1,7 @@
 # p150a | AdamW
 
+[第19回　全勾配から初回更新・平方根の切り分け](STEP_FROM_TT.md) ・ [21組の照合](step19.log) ・ [平方根](root19.log)
+
 [第16回　実勾配で100更新と別プロセス再開](TWO_STEPS.md) ・ [更新別ログ](series16.log)
 
 [第15回　1層の実勾配を使った初回更新](G3_UPDATE.md) ・ [固定入力](series15.log) ・ [順伝播からの1更新](hybrid_step15.log)
