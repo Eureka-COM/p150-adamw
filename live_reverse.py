@@ -59,6 +59,8 @@ def backward(
             raise ValueError("forward tensors required")
         for key in ("beta", "gain"):
             require(key, rt.chips(getattr(factors, key)), tape.pop(key))
+        if factors.visibility is not None:
+            del tape["mask"]
         resident = dict(resident, beta=factors.beta, gain=factors.gain)
         print("POWER REVERSE", number, flush=True)
     op = Projection(rt, tape, resident=resident)

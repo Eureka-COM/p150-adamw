@@ -90,6 +90,9 @@ def run(
                     cache=fields,
                     scan_state=scan_state,
                     shifts=shifts,
+                    visibility=factors.visibility.branch(rt, index)
+                    if factors is not None and factors.visibility is not None
+                    else None,
                     head_pair=factors.branch(rt, index)
                     if factors is not None
                     else None,

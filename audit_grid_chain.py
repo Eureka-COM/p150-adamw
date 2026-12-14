@@ -12,7 +12,14 @@ from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_h
 
 
 def sections(
-    lines, count, prefix, *, device_root=False, device_power=False, device_shift=False
+    lines,
+    count,
+    prefix,
+    *,
+    device_root=False,
+    device_power=False,
+    device_shift=False,
+    device_mask=False,
 ):
     check(1 <= count <= 100, "range")
     check(filtered(lines, "TARGET ") == ["TARGET 1chip [0]"], "route")
@@ -74,6 +81,12 @@ def sections(
     check(not device_power or device_root, "power requires root")
 
     check(not device_shift or device_power, "shift requires power")
+    check(not device_mask or device_shift, "mask needs shift")
+    check(
+        len([l for l in lines if l.lstrip().startswith("VISIBILITY")])
+        == (4 * count if device_mask else 0),
+        "mask count",
+    )
     tags = ("SHIFT ", "EXACT shift.", "FF dnext ", "FF dxv ", "FF dvalue_interp ")
     if device_shift:
         from audit_shift import markers
@@ -122,6 +135,28 @@ def sections(
     for n in range(1, count + 1):
         end = lines.index(f"DONE LINKED {n}") + 1
         part = lines[start:end]
+        if device_mask:
+            wanted = [
+                "VISIBILITY counts 512",
+                f"POWER FORWARD {n}",
+                "VISIBILITY forward short",
+                "KEY short.probability 16384 16384 -",
+                "VISIBILITY forward long",
+                "KEY long.probability 16384 16384 -",
+                f"POWER REVERSE {n}",
+                "FF ds 32768 32768 -",
+                "VISIBILITY reverse",
+                "FF dq 16384 16384 -",
+            ]
+            check(
+                [
+                    l
+                    for l in part
+                    if l.lstrip().startswith("VISIBILITY") or l.strip() in wanted
+                ]
+                == wanted,
+                "mask order",
+            )
         (window,) = filtered(part, "WINDOW FORWARD ")
         check(
             filtered(
@@ -198,6 +233,7 @@ def audit(
     device_root=False,
     device_power=False,
     device_shift=False,
+    device_mask=False,
 ):
     earlier = base / "series19/records/1/g319-effect1-130159/result.safetensors"
     check(
@@ -221,6 +257,7 @@ def audit(
         device_root=device_root,
         device_power=device_power,
         device_shift=device_shift,
+        device_mask=device_mask,
     ):
         path = folder / f"step{n}"
         verify_step(part, path, n, previous, expected)
@@ -256,6 +293,7 @@ if __name__ == "__main__":
     p.add_argument("--device-root", action="store_true")
     p.add_argument("--device-power", action="store_true")
     p.add_argument("--device-shift", action="store_true")
+    p.add_argument("--device-mask", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -266,4 +304,5 @@ if __name__ == "__main__":
         device_root=args.device_root,
         device_power=args.device_power,
         device_shift=args.device_shift,
+        device_mask=args.device_mask,
     )

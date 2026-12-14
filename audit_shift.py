@@ -6,7 +6,7 @@ from pathlib import Path
 import torch
 
 from audit_linked import verify_step
-from audit_live import check, filtered, sha
+from audit_live import check, sha
 
 SIXTH = "c11f218a94a81ff047c7fa975a82c341c2bddd70fddafad81c201b924e3d739c"
 
@@ -44,7 +44,15 @@ TENTH = "68bc0068aa69e00e515bb969f244083ebdd3026bce7465fb6994c733faa148a1"
 
 def verify_events(rows, end, *, first=7):
     check(first in (7, 11) and first <= end <= (10 if first == 7 else 20), "range")
-    check(filtered(rows, "TARGET ") == ["TARGET 1chip [0]"], "target")
+    verify_sequence(rows, first, end, final=end == (10 if first == 7 else 20))
+
+
+def verify_sequence(rows, first, end, *, final):
+    check(1 <= first <= end <= 100, "range")
+    check(
+        [r for r in rows if r.lstrip().startswith("TARGET ")] == ["TARGET 1chip [0]"],
+        "target",
+    )
     check(
         not any(
             err in row
@@ -73,7 +81,7 @@ def verify_events(rows, end, *, first=7):
         "EXIT ",
     )
     wanted = [line for n in range(first, end + 1) for line in markers(n)]
-    if end == (10 if first == 7 else 20):
+    if final:
         wanted.append("EXIT 0")
     check(
         [line for line in rows if line.lstrip().startswith(tags)] == wanted

@@ -40,8 +40,18 @@ def resume(previous, n):
 
 
 def run(
-    rt, n, previous, folder, *, device_root=None, device_power=None, device_shift=False
+    rt,
+    n,
+    previous,
+    folder,
+    *,
+    device_root=None,
+    device_power=None,
+    device_shift=False,
+    device_mask=False,
 ):
+    if device_mask and device_power is None:
+        raise ValueError("device mask needs power")
     state = resume(previous, n)
     make = factory_for(state[0])
     print("BEGIN LINKED", n, flush=True)
@@ -51,7 +61,7 @@ def run(
         from device_heads import for_model
 
         layers, ctx, _ = make(None)
-        factors = for_model(rt, device_power, layers[0], ctx)
+        factors = for_model(rt, device_power, layers[0], ctx, device_mask=device_mask)
         print("POWER FORWARD", n, flush=True)
     shifts = {} if device_shift else None
     cores, window = memory(

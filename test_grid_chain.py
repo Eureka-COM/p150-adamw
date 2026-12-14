@@ -103,7 +103,7 @@ class TestGrid(unittest.TestCase):
     def test_shift(self):
         from audit_shift import markers
 
-        def audit(lines, enabled=True):
+        def audit(lines, enabled=True, mask=False):
             return list(
                 sections(
                     lines,
@@ -112,6 +112,7 @@ class TestGrid(unittest.TestCase):
                     device_root=True,
                     device_power=True,
                     device_shift=enabled,
+                    device_mask=mask,
                 )
             )
 
@@ -136,3 +137,25 @@ class TestGrid(unittest.TestCase):
                 for altered in ([], [" " + line], [line, line], [line + " changed"]):
                     with self.assertRaises(ValueError):
                         audit(lines[:i] + altered + lines[i + 1 :])
+        masked = list(lines)
+        masked.insert(masked.index("POWER FORWARD 1"), "VISIBILITY counts 512")
+        for scope in ("short", "long"):
+            i = masked.index(f"KEY {scope}.gain 4 4 -")
+            masked[i:i] = [
+                f"VISIBILITY forward {scope}",
+                f"KEY {scope}.probability 16384 16384 -",
+            ]
+        i = masked.index("SHIFT REVERSE")
+        masked[i:i] = [
+            "FF ds 32768 32768 -",
+            "VISIBILITY reverse",
+            "FF dq 16384 16384 -",
+        ]
+        self.assertEqual(len(audit(masked, mask=True)), 1)
+        with self.assertRaises(ValueError):
+            audit(masked)
+        for i, line in enumerate(masked):
+            if line.startswith("VISIBILITY"):
+                for replacement in ([], [line, line], [" " + line]):
+                    with self.assertRaises(ValueError):
+                        audit(masked[:i] + replacement + masked[i + 1 :], mask=True)
