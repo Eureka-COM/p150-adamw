@@ -1,0 +1,26 @@
+{"mode": "full", "step": 1, "tensor": "weight", "rel_l2": 4.576978795967079e-09}
+{"mode": "full", "step": 1, "tensor": "exp_avg", "rel_l2": 0.0}
+{"mode": "full", "step": 1, "tensor": "exp_avg_sq", "rel_l2": 0.0}
+{"mode": "full", "step": 1, "tensor": "step", "rel_l2": 0.0}
+{"mode": "full", "step": 2, "tensor": "weight", "rel_l2": 8.5155615892063e-09}
+{"mode": "full", "step": 2, "tensor": "exp_avg", "rel_l2": 4.9663196222127226e-08}
+{"mode": "full", "step": 2, "tensor": "exp_avg_sq", "rel_l2": 3.29760787565192e-08}
+{"mode": "full", "step": 2, "tensor": "step", "rel_l2": 0.0}
+{"mode": "full", "step": 3, "tensor": "weight", "rel_l2": 8.885734814612078e-09}
+{"mode": "full", "step": 3, "tensor": "exp_avg", "rel_l2": 6.468647484325629e-08}
+{"mode": "full", "step": 3, "tensor": "exp_avg_sq", "rel_l2": 3.9922955608062693e-08}
+{"mode": "full", "step": 3, "tensor": "step", "rel_l2": 0.0}
+{"mode": "full", "step": 4, "tensor": "weight", "rel_l2": 1.0184394660939233e-08}
+{"mode": "full", "step": 4, "tensor": "exp_avg", "rel_l2": 7.77268169827039e-08}
+{"mode": "full", "step": 4, "tensor": "exp_avg_sq", "rel_l2": 4.102088269064552e-08}
+{"mode": "full", "step": 4, "tensor": "step", "rel_l2": 0.0}
+PASS TT-XLA full
+{"mode": "resume", "step": 3, "tensor": "weight", "rel_l2": 8.885734814612078e-09}
+{"mode": "resume", "step": 3, "tensor": "exp_avg", "rel_l2": 6.468647484325629e-08}
+{"mode": "resume", "step": 3, "tensor": "exp_avg_sq", "rel_l2": 3.9922955608062693e-08}
+{"mode": "resume", "step": 3, "tensor": "step", "rel_l2": 0.0}
+{"mode": "resume", "step": 4, "tensor": "weight", "rel_l2": 1.0184394660939233e-08}
+{"mode": "resume", "step": 4, "tensor": "exp_avg", "rel_l2": 7.77268169827039e-08}
+{"mode": "resume", "step": 4, "tensor": "exp_avg_sq", "rel_l2": 4.102088269064552e-08}
+{"mode": "resume", "step": 4, "tensor": "step", "rel_l2": 0.0}
+PASS TT-XLA resume

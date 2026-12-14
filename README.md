@@ -1,5 +1,17 @@
 # p150a | AdamW
 
+## 保存した入力による検証
+
+[全体の結果と環境の準備](https://github.com/Eureka-COM/p150-oss-compat/blob/main/STAGE0.md) ・ `python -B -m unittest discover -v`
+
+CPUで参照値を作成し、別プロセスで再生する。隣に p150-oss-compat を配置し、新しい出力先を指定する。
+
+```sh
+python -B ../p150-oss-compat/stage0.py create adamw ../references/local/adamw
+```
+
+[TT-XLAの再開試験](check_saved_restart.py) で固定勾配を4回適用した。重みと両モーメントはCPU比で相対L2が最大7.78×10⁻⁸未満。2更新後に保存し、別プロセスで再開した3・4更新目は連続実行と完全一致した。更新番号とバイアス補正係数はホストで管理する。[結果](stage0-ttsim.log)
+
 優先順 5/16　[全体計画](https://github.com/Eureka-COM/p150-oss-compat#roadmap) ・ [移植元とライセンス](https://github.com/Eureka-COM/p150-oss-compat/blob/main/AMD.md)
 
 ## 今回の試験
