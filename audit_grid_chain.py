@@ -427,6 +427,52 @@ def check_predecessor(first, previous, stamp):
     )
 
 
+def transfer_records(path):
+    """Lock independent CPU witnesses to this exact G3 model and batch sequence."""
+    import hashlib
+
+    data = path.read_bytes()
+    check(
+        hashlib.sha256(data).hexdigest()
+        == "a7e168f75159e6f1b0341c47711c34eecac208cff9eb315a4314b930fc849bc6",
+        "CPU transfer reference",
+    )
+    keys = ("h", "dh", "output", "skip", "dcore")
+    rows = data.decode("ascii").splitlines()
+    check(len(rows) == 500, "CPU inventory")
+    result = {}
+    for i, row in enumerate(rows):
+        n, key = i // 5 + 1, keys[i % 5]
+        size = 16384 if key == "dcore" else 8192
+        check(row.startswith(f"REBUILT {n} {key} {size} "), "CPU order")
+        result[n, key] = row.split()[-1]
+    return result
+
+
+def check_transfers(lines, first, count, ref):
+    check(1 <= first <= count <= 100, "transfer range")
+    tags = ("LAYER NORMALIZED", "HASH dcore", "DCORE ", "LAYER TAKE")
+    expected = []
+    for n in range(first, count + 1):
+        expected.extend(
+            (
+                f"LAYER NORMALIZED {n} " + ref[n, "h"],
+                "HASH dcore " + ref[n, "dcore"],
+                f"DCORE STORE {n}",
+                f"DCORE {n} " + ref[n, "dcore"],
+                f"DCORE TAKE {n}",
+                *(
+                    f"LAYER TAKE {n} {k} " + ref[n, k]
+                    for k in ("h", "dh", "skip", "output")
+                ),
+            )
+        )
+    check(
+        [row for row in lines if row.lstrip().startswith(tags)] == expected,
+        "CPU handoff mismatch",
+    )
+
+
 def audit(
     folder,
     base,
@@ -444,6 +490,7 @@ def audit(
     device_states=False,
     device_weights=False,
     device_constants=False,
+    cpu_transfers=False,
     first=1,
     previous=None,
     expected=None,
@@ -469,6 +516,12 @@ def audit(
         check(prefix and data.endswith(b"\n") and raw.startswith(data), "raw prefix")
         raw = data
     lines = raw.decode().splitlines()
+    if cpu_transfers:
+        check(
+            device_layer and device_dcore,
+            "CPU witnesses require complete layer handoff",
+        )
+        check_transfers(lines, first, count, transfer_records(HERE / "transfers43.log"))
     check(not device_states or device_grad, "state carry requires gradients")
     check(not device_constants or device_root, "scalar route")
     check(
@@ -538,6 +591,14 @@ def audit(
             for k in ("dx", "g", *FIELDS):
                 same(ref[k], data[k], k)
         print("GRID CHECKED", n, expected, flush=True)
+    if cpu_transfers:
+        print(
+            "CPU HANDOFF",
+            first,
+            count,
+            5 * (count - first + 1),
+            49152 * (count - first + 1),
+        )
     print("PASS PREFIX" if prefix else "PASS FINAL", count)
 
 
@@ -562,6 +623,11 @@ if __name__ == "__main__":
     p.add_argument("--device-states", action="store_true")
     p.add_argument("--device-weights", action="store_true")
     p.add_argument("--device-constants", action="store_true")
+    p.add_argument(
+        "--cpu-transfers",
+        action="store_true",
+        help="Require all five independent CPU witnesses for each layer handoff",
+    )
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -583,5 +649,6 @@ if __name__ == "__main__":
         device_states=args.device_states,
         device_weights=args.device_weights,
         device_constants=args.device_constants,
+        cpu_transfers=args.cpu_transfers,
         device_projection=args.device_projection,
     )

@@ -188,3 +188,53 @@ class TestProjection(unittest.TestCase):
             verify_projection(rows, 2)
         with self.assertRaises(ValueError):
             verify_projection(rows[::-1], 1)
+
+
+class TestTransferWitnesses(unittest.TestCase):
+    def test_all_pairs_and_faults(self):
+        from audit_grid_chain import HERE, check_transfers, transfer_records
+
+        ref = transfer_records(HERE / "transfers43.log")
+        rows = []
+        for n in range(1, 101):
+            h, d = ref[n, "h"], ref[n, "dcore"]
+            block = [
+                f"LAYER NORMALIZED {n} {h}",
+                f"HASH dcore {d}",
+                f"DCORE STORE {n}",
+                f"DCORE {n} {d}",
+                f"DCORE TAKE {n}",
+                *(
+                    f"LAYER TAKE {n} {k} {ref[n, k]}"
+                    for k in ("h", "dh", "skip", "output")
+                ),
+            ]
+            check_transfers(block, n, n, ref)
+            rows.extend(block)
+            for k in ("h", "dcore", "dh", "skip", "output"):
+                old = ref[n, k]
+                bad = f"{int(old, 16) ^ 1:064x}"
+                with self.assertRaises(ValueError):
+                    check_transfers([r.replace(old, bad) for r in block], n, n, ref)
+            for changed in (
+                block[1:],
+                block + [block[-1]],
+                block[::-1],
+                [" " + block[0]] + block[1:],
+            ):
+                with self.assertRaises(ValueError):
+                    check_transfers(changed, n, n, ref)
+        check_transfers(rows, 1, 100, ref)
+        with self.assertRaises(ValueError):
+            check_transfers(rows, 1, 99, ref)
+
+    def test_corrupt_reference(self):
+        from unittest.mock import Mock
+
+        from audit_grid_chain import HERE, transfer_records
+
+        path = Mock()
+        data = (HERE / "transfers43.log").read_bytes()
+        path.read_bytes.return_value = data[:-2] + b"X\n"
+        with self.assertRaises(ValueError):
+            transfer_records(path)
