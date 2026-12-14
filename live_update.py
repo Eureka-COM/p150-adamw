@@ -126,7 +126,18 @@ def assembled(rt, n, make, front, back, *, device_loss=False, transfers=None):
     return weights, grad, spans, out, dx, loss
 
 
-def update(rt, n, prev, grad, spans, *, device_root=None, gradients=None, carry=None):
+def update(
+    rt,
+    n,
+    prev,
+    grad,
+    spans,
+    *,
+    device_root=None,
+    gradients=None,
+    carry=None,
+    device_constants=False,
+):
     tt = rt.ttnn.tt
 
     def put(x):
@@ -138,6 +149,8 @@ def update(rt, n, prev, grad, spans, *, device_root=None, gradients=None, carry=
     def const(x):
         return put(torch.tensor(x, dtype=torch.float32))
 
+    if device_constants and device_root is None:
+        raise ValueError("device constants require device root")
     if carry is None:
         mode = "upload"
         w, m, v = [put(x) for x in prev]
@@ -165,7 +178,13 @@ def update(rt, n, prev, grad, spans, *, device_root=None, gradients=None, carry=
             roots.append(r)
             return r
 
+        if device_constants:
+            from device_constants import DeviceConstants
+
+            const = DeviceConstants(w, n)
         weight, next_m, next_v = update_tensors(tt, n, w, m, v, g, const, apply)
+        if device_constants:
+            const.finish()
         values = {"w": get(weight), "m": get(next_m), "v": get(next_v)}
         # Reference readback only after the weight has already been computed.
         require("profile.sqrt", get(roots[0]), bridge_root(values["v"], spans))
@@ -223,6 +242,7 @@ def run(
     device_root=None,
     transfers=None,
     carry=None,
+    device_constants=False,
 ):
     make = factory_for(prev[0])
     w, g, spans, out, dx, loss = assembled(
@@ -238,6 +258,7 @@ def run(
         device_root=device_root,
         gradients=getattr(transfers, "gradients", None),
         carry=carry,
+        device_constants=device_constants,
     )
     # Do not construct the independent reference until the TT update has returned.
     pre, ref_g, ref_spans, ref_out, ref_dx, ref_loss, ref_states = reference(n)

@@ -57,6 +57,7 @@ def run(
     device_grad=False,
     carry=None,
     device_weights=False,
+    device_constants=False,
 ):
     if device_layer and not device_dcore:
         raise ValueError("layer transfers require dcore")
@@ -152,6 +153,7 @@ def run(
         device_loss=True,
         device_root=device_root,
         carry=carry,
+        device_constants=device_constants,
         transfers=transfers,
     )
     if transfers is not None:

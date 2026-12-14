@@ -22,7 +22,10 @@ if __name__ == "__main__":
     p.add_argument("--device-grad", action="store_true")
     p.add_argument("--device-states", action="store_true")
     p.add_argument("--device-weights", action="store_true")
+    p.add_argument("--device-constants", action="store_true")
     args = p.parse_args()
+    if args.device_constants and not args.device_root:
+        p.error("device constants require device root")
     if args.device_weights and not args.device_states:
         p.error("device weights require state carry")
     if args.device_states and not args.device_grad:
@@ -79,6 +82,7 @@ if __name__ == "__main__":
                 device_grad=args.device_grad,
                 carry=carry,
                 device_weights=args.device_weights,
+                device_constants=args.device_constants,
                 device_projection=args.device_projection,
             )
             previous = folder / "result.safetensors"

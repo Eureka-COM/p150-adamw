@@ -6,6 +6,7 @@ from pathlib import Path
 import torch
 from safetensors.torch import load_file
 
+from audit_constants import marker
 from audit_live import FIELDS, HERE, check, digest, sha, state_hash
 
 INITIAL = "48b1b016eac0fd3d7f58ecfebfdfe4b04de801c7b143110fdead49d418138392"
@@ -82,7 +83,7 @@ def trace(base, count):
         before = after
 
 
-def audit(base, raw, snapshot=None):
+def audit(base, raw, snapshot=None, *, device_constants=False):
     data = raw.read_bytes()
     if snapshot is not None:
         partial = snapshot.read_bytes()
@@ -121,7 +122,15 @@ def audit(base, raw, snapshot=None):
     count = sum(r.startswith("REPLAY STATE ") for r in rows)
     check(1 <= count <= 100, "length")
     sequence = ["TARGET 1chip [0]", "INITIAL " + WEIGHTS]
-    for part in trace(base, count):
+    check(
+        sum(r.lstrip().startswith("SCALARS") for r in rows)
+        == (count if device_constants else 0),
+        "scalar count",
+    )
+    for n, part in enumerate(trace(base, count), 1):
+        if device_constants:
+            i = part.index("EXACT profile.sqrt 200704 200704 -")
+            part = [*part[:i], marker(n), *part[i:]]
         sequence.extend(part)
     if snapshot is None:
         check(
@@ -174,6 +183,7 @@ if __name__ == "__main__":
     ap.add_argument("base", type=Path)
     ap.add_argument("raw", type=Path)
     ap.add_argument("--snapshot", type=Path)
+    ap.add_argument("--device-constants", action="store_true")
     a = ap.parse_args()
     torch.set_num_threads(1)
-    audit(a.base, a.raw, a.snapshot)
+    audit(a.base, a.raw, a.snapshot, device_constants=a.device_constants)

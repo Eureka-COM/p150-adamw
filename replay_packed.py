@@ -35,7 +35,7 @@ def fixture(base, n):
     return load_file(f)
 
 
-def run(rt, base, *, prepare=None):
+def run(rt, base, *, prepare=None, device_constants=False):
     prev = resume(None, 1)
     carry = DeviceStates(rt, 1)
     root = Root(rt.device)
@@ -52,7 +52,15 @@ def run(rt, base, *, prepare=None):
         for name, parts in buffers.items():
             pack.add(name, rt.rep(torch.cat(parts).reshape(SHAPES[name])))
         result = update(
-            rt, n, prev, g, layout, device_root=root, gradients=pack, carry=carry
+            rt,
+            n,
+            prev,
+            g,
+            layout,
+            device_root=root,
+            gradients=pack,
+            carry=carry,
+            device_constants=device_constants,
         )
         for k in KEYS:
             require("replay." + k, result[k], data[k])
@@ -68,6 +76,8 @@ def run(rt, base, *, prepare=None):
 if __name__ == "__main__":
     rt = open_device()
     try:
-        run(rt, Path(sys.argv[1]))
+        if sys.argv[2:] not in ([], ["--device-constants"]):
+            raise ValueError("unexpected replay arguments")
+        run(rt, Path(sys.argv[1]), device_constants=len(sys.argv) == 3)
     finally:
         rt.close()

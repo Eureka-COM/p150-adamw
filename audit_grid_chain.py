@@ -7,6 +7,7 @@ from pathlib import Path
 import torch
 from safetensors.torch import load_file
 
+from audit_constants import marker
 from audit_linked import verify_step
 from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
 from audit_packed import INITIAL, verify_states
@@ -442,6 +443,7 @@ def audit(
     device_grad=False,
     device_states=False,
     device_weights=False,
+    device_constants=False,
     first=1,
     previous=None,
     expected=None,
@@ -468,6 +470,12 @@ def audit(
         raw = data
     lines = raw.decode().splitlines()
     check(not device_states or device_grad, "state carry requires gradients")
+    check(not device_constants or device_root, "scalar route")
+    check(
+        [r for r in lines if r.lstrip().startswith("SCALARS")]
+        == ([marker(n) for n in range(first, count + 1)] if device_constants else []),
+        "scalar stream",
+    )
     check(not device_weights or device_states, "weights require carry")
     check(
         sum(r.lstrip().startswith("WEIGHTS") for r in lines)
@@ -497,6 +505,13 @@ def audit(
         verify_step(part, path, n, previous, expected)
         verify_layer(part, n, path, device_layer)
         verify_pack(part, n, path, device_grad)
+        if device_constants:
+            idx = part.index(marker(n))
+            check(
+                part[idx + 1] == "EXACT profile.sqrt 200704 200704 -"
+                and part[idx - 1].startswith(("GRAD PACK ", "EXACT upload.g ")),
+                "scalar position",
+            )
         if device_weights:
             verify_weights(
                 part, n, first, ref["initial"] if n == 1 else load_file(previous)["w"]
@@ -546,6 +561,7 @@ if __name__ == "__main__":
     p.add_argument("--device-grad", action="store_true")
     p.add_argument("--device-states", action="store_true")
     p.add_argument("--device-weights", action="store_true")
+    p.add_argument("--device-constants", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -566,5 +582,6 @@ if __name__ == "__main__":
         device_grad=args.device_grad,
         device_states=args.device_states,
         device_weights=args.device_weights,
+        device_constants=args.device_constants,
         device_projection=args.device_projection,
     )
