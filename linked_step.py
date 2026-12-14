@@ -54,10 +54,18 @@ def run(
     device_projection=False,
     device_dcore=False,
     device_layer=False,
+    device_grad=False,
+    carry=None,
 ):
     if device_layer and not device_dcore:
         raise ValueError("layer transfers require dcore")
     transfers = LayerTensors(rt, n) if device_layer else None
+    if device_grad:
+        if not device_layer or device_root is None:
+            raise ValueError("device gradients require layer and root")
+        from gradient_pack import Gradients
+
+        transfers.gradients = Gradients(rt, n)
     if device_dcore and not device_projection:
         raise ValueError("device dcore requires device projection")
     if device_projection and not (device_mask and device_shift):
@@ -131,6 +139,7 @@ def run(
         folder,
         device_loss=True,
         device_root=device_root,
+        carry=carry,
         transfers=transfers,
     )
     if transfers is not None:

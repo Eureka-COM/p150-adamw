@@ -111,6 +111,7 @@ def backward(
         folder / "back.safetensors",
         window=window,
         normalized=normalized,
+        gradients=getattr(transfers, "gradients", None),
     )
     if transfers is not None:
         transfers.store(rt, number, "dh", dh)

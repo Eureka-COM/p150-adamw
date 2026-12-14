@@ -80,6 +80,7 @@ class LayerTensors:
 
     def __init__(self, rt, n):
         self.rt, self.n = rt, n
+        self.gradients = None
         self.values = {}
         self.index = 0
 

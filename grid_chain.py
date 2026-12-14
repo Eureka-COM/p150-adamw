@@ -19,7 +19,13 @@ if __name__ == "__main__":
     p.add_argument("--device-projection", action="store_true")
     p.add_argument("--device-dcore", action="store_true")
     p.add_argument("--device-layer", action="store_true")
+    p.add_argument("--device-grad", action="store_true")
+    p.add_argument("--device-states", action="store_true")
     args = p.parse_args()
+    if args.device_states and not args.device_grad:
+        p.error("device states require device gradients")
+    if args.device_grad and not args.device_layer:
+        p.error("device gradients require layer")
     if args.device_shift and not args.device_power:
         p.error("device shift requires device power")
     if args.device_mask and not args.device_shift:
@@ -49,6 +55,9 @@ if __name__ == "__main__":
             from power_tt import Power
 
             power = Power(rt.device)
+        from device_states import DeviceStates
+
+        carry = DeviceStates(rt, args.first) if args.device_states else None
         previous = args.previous
         for n in range(args.first, args.steps + 1):
             folder = args.out / f"step{n}"
@@ -64,6 +73,8 @@ if __name__ == "__main__":
                 device_mask=args.device_mask,
                 device_dcore=args.device_dcore,
                 device_layer=args.device_layer,
+                device_grad=args.device_grad,
+                carry=carry,
                 device_projection=args.device_projection,
             )
             previous = folder / "result.safetensors"

@@ -9,6 +9,7 @@ from safetensors.torch import load_file
 
 from audit_linked import verify_step
 from audit_live import FIELDS, HERE, check, digest, filtered, same, sha, state_hash
+from audit_packed import INITIAL, verify_states
 
 
 def verify_projection(rows, n):
@@ -60,6 +61,43 @@ def verify_dcore(rows, n, enabled):
             f"DONE LIVE BACK {n}",
         ],
         "dcore handoff",
+    )
+
+
+def verify_pack(rows, n, path, enabled):
+    tags = ("GRAD PACK", "EXACT packed.", "EXACT upload.g")
+    markers = [r for r in rows if r.lstrip().startswith(tags)]
+    if not enabled:
+        check(
+            all(r.startswith("EXACT upload.g ") for r in markers),
+            "unexpected gradient pack",
+        )
+        return
+    g = load_file(path / "result.safetensors")["g"]
+    check(
+        g.shape == (200704,)
+        and g.dtype == torch.float32
+        and torch.isfinite(g).all()
+        and not g[199976:].view(torch.int32).any(),
+        "packed gradient",
+    )
+    expect = [
+        f"DEVICE LOSS {n}",
+        "EXACT installed 200704 200704 -",
+        "EXACT packed.g 200704 200704 -",
+        f"GRAD PACK {n} 13 21 199976 200704 {digest(g)}",
+        f"DEVICE ROOT {n}",
+    ]
+    check(
+        [
+            r
+            for r in rows
+            if r.lstrip().startswith(
+                tags + ("DEVICE LOSS", "EXACT installed", "DEVICE ROOT")
+            )
+        ]
+        == expect,
+        "gradient path",
     )
 
 
@@ -127,6 +165,7 @@ def sections(
     device_projection=False,
     device_dcore=False,
     device_layer=False,
+    device_grad=False,
     first=1,
 ):
     check(1 <= first <= count <= 100, "range")
@@ -198,6 +237,12 @@ def sections(
         sum(r.lstrip().startswith("PROJECTION") for r in lines)
         == (3 * length if device_projection else 0),
         "projection count",
+    )
+    check(not device_grad or device_layer, "gradients require layer")
+    check(
+        sum(r.lstrip().startswith(("GRAD PACK", "EXACT packed.")) for r in lines)
+        == (2 * length if device_grad else 0),
+        "gradient marker count",
     )
     check(not device_layer or device_dcore, "layer requires dcore")
     check(
@@ -393,6 +438,8 @@ def audit(
     device_projection=False,
     device_dcore=False,
     device_layer=False,
+    device_grad=False,
+    device_states=False,
     first=1,
     previous=None,
     expected=None,
@@ -418,6 +465,12 @@ def audit(
         check(prefix and data.endswith(b"\n") and raw.startswith(data), "raw prefix")
         raw = data
     lines = raw.decode().splitlines()
+    check(not device_states or device_grad, "state carry requires gradients")
+    check(
+        sum(r.lstrip().startswith("ADAM ") for r in lines)
+        == (2 * (count - first + 1) if device_states else 0),
+        "state markers",
+    )
     for n, part in sections(
         lines,
         count,
@@ -430,14 +483,18 @@ def audit(
         device_projection=device_projection,
         device_dcore=device_dcore,
         device_layer=device_layer,
+        device_grad=device_grad,
     ):
         path = folder / f"step{n}"
         verify_step(part, path, n, previous, expected)
         verify_layer(part, n, path, device_layer)
+        verify_pack(part, n, path, device_grad)
         previous = path / "result.safetensors"
         expected = sha(previous)
         data = load_file(previous)
+        before = INITIAL if n == 1 else gold[n - 2]["state"]
         witness = gold[n - 1]
+        verify_states(part, n, first, before, witness["state"], device_states)
         check(witness["n"] == n and state_hash(data) == witness["state"], "CPU state")
         check(
             digest(data["loss"], data["g"], *(data[k] for k in FIELDS))
@@ -474,6 +531,8 @@ if __name__ == "__main__":
     p.add_argument("--device-projection", action="store_true")
     p.add_argument("--device-dcore", action="store_true")
     p.add_argument("--device-layer", action="store_true")
+    p.add_argument("--device-grad", action="store_true")
+    p.add_argument("--device-states", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
     audit(
@@ -491,5 +550,7 @@ if __name__ == "__main__":
         device_mask=args.device_mask,
         device_dcore=args.device_dcore,
         device_layer=args.device_layer,
+        device_grad=args.device_grad,
+        device_states=args.device_states,
         device_projection=args.device_projection,
     )

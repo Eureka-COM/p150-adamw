@@ -103,6 +103,8 @@ def assembled(rt, n, make, front, back, *, device_loss=False, transfers=None):
         take("dh", back["dh"]),
         skip=take("skip", front["skip"]),
     )
+    if getattr(transfers, "gradients", None) is not None:
+        transfers.gradients.add("attention_norm.weight", norm["dw"])
     observed["attention_norm.weight"] = rt.chips(norm["dw"]).reshape(128)
     for name, p in model.named_parameters():
         p.grad = observed[name]
@@ -121,7 +123,7 @@ def assembled(rt, n, make, front, back, *, device_loss=False, transfers=None):
     return weights, grad, spans, out, dx, loss
 
 
-def update(rt, n, prev, grad, spans, *, device_root=None):
+def update(rt, n, prev, grad, spans, *, device_root=None, gradients=None, carry=None):
     tt = rt.ttnn.tt
 
     def put(x):
@@ -133,9 +135,25 @@ def update(rt, n, prev, grad, spans, *, device_root=None):
     def const(x):
         return put(torch.tensor(x, dtype=torch.float32))
 
-    w, m, v, g = [put(x) for x in (*prev, grad)]
-    for key, t, x in zip((*KEYS, "g"), (w, m, v, g), (*prev, grad), strict=True):
-        require("upload." + key, get(t), x)
+    if carry is None:
+        mode = "upload"
+        w, m, v = [put(x) for x in prev]
+    else:
+        if device_root is None or gradients is None:
+            raise ValueError("state carry requires device gradients and root")
+        mode, (w, m, v) = carry.acquire(rt, n, prev, put)
+    for key, t, x in zip(KEYS, (w, m, v), prev, strict=True):
+        require(mode + "." + key, get(t), x)
+    if carry is not None:
+        print("ADAM INPUT", n, mode, digest(*prev), flush=True)
+    if gradients is None:
+        g = put(grad)
+        require("upload.g", get(g), grad)
+    else:
+        g = gradients.pack(rt, n, spans)
+        packed = get(g)
+        require("packed.g", packed, grad)
+        print("GRAD PACK", n, 13, 21, N, PADDED, digest(packed), flush=True)
     if device_root is not None:
         roots = []
 
@@ -148,6 +166,9 @@ def update(rt, n, prev, grad, spans, *, device_root=None):
         values = {"w": get(weight), "m": get(next_m), "v": get(next_v)}
         # Reference readback only after the weight has already been computed.
         require("profile.sqrt", get(roots[0]), bridge_root(values["v"], spans))
+        if carry is not None:
+            carry.store(rt, n, (weight, next_m, next_v))
+            print("ADAM OUTPUT", n, digest(*(values[k] for k in KEYS)), flush=True)
         print("DEVICE ROOT", n, flush=True)
         return values
     v_cpu = None
@@ -198,13 +219,23 @@ def run(
     device_loss=False,
     device_root=None,
     transfers=None,
+    carry=None,
 ):
     make = factory_for(prev[0])
     w, g, spans, out, dx, loss = assembled(
         rt, n, make, front, back, device_loss=device_loss, transfers=transfers
     )
     require("installed", w, prev[0])
-    actual = update(rt, n, prev, g, spans, device_root=device_root)
+    actual = update(
+        rt,
+        n,
+        prev,
+        g,
+        spans,
+        device_root=device_root,
+        gradients=getattr(transfers, "gradients", None),
+        carry=carry,
+    )
     # Do not construct the independent reference until the TT update has returned.
     pre, ref_g, ref_spans, ref_out, ref_dx, ref_loss, ref_states = reference(n)
     if spans != ref_spans:
