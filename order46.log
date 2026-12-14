@@ -1,0 +1,32 @@
+TT_NORM_SHA256 e20e2d5f9757efb922c825f790a7cd13743f07a055b8f4ca780b06525dabcde1
+TT_NORM_vs_5090 5098 8192 0:3f32ab03/3f32ab02
+TT_NORM_ROWS_DIFFER 28 64
+INFERRED_SCALE_ULP_5090_MINUS_TT -2:1 -1:13 0:36 1:10 2:4
+DIAGNOSTIC_inverse_sqrt64 5876 8192 3:bf0efeee/bf0efeed
+TT_vs_same_w 195035 199976 17:ba030513/ba030512
+TT_vs_same_m 199976 199976 -
+TT_vs_same_v 129180 199976 0:31456316/31456317
+TT_scale_first 199976 199976 -
+same.1.w 199976 199976 -
+same.1.m 199976 199976 -
+same.1.v 199976 199976 -
+same.1.separate_w 195993 199976 22:3904b6a8/3904b6a9
+same.1.divide_by_bias_root 199105 199976 17:ba030514/ba030512
+native.1.w 199976 199976 -
+native.1.m 199976 199976 -
+native.1.v 199976 199976 -
+native.1.separate_w 196042 199976 130:3b7a4780/3b7a477f
+native.1.divide_by_bias_root 199040 199976 130:3b7a4780/3b7a477f
+native.2.w 199976 199976 -
+native.2.m 199976 199976 -
+native.2.v 199976 199976 -
+native.2.separate_v 159770 199976 4:2e6735ca/2e6735cb
+native.2.separate_w 196652 199976 16:ba78ab8e/ba78ab8f
+native.2.divide_by_bias_root 196426 199976 22:b97e535b/b97e535d
+late.100.w 199976 199976 -
+late.100.m 199976 199976 -
+late.100.v 199976 199976 -
+late.100.separate_v 199582 199976 1219:30b145ae/30b145ad
+late.100.separate_w 199270 199976 508:38b3b264/38b3b265
+late.100.divide_by_bias_root 199486 199976 20:3977e8e6/3977e8e5
+PASS archived AdamW arithmetic only 4 599928
