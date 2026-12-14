@@ -31,7 +31,16 @@ def source(path):
 
 
 def backward(
-    rt, number, make, front, folder, *, resident=None, window=None, factors=None
+    rt,
+    number,
+    make,
+    front,
+    folder,
+    *,
+    resident=None,
+    window=None,
+    factors=None,
+    shifts=None,
 ):
     tape = capture(number, factory=make)
     if resident is not None:
@@ -54,6 +63,19 @@ def backward(
         print("POWER REVERSE", number, flush=True)
     op = Projection(rt, tape, resident=resident)
     op.factors = factors
+    if shifts is not None:
+        from value_shift import join
+
+        values = join(rt, shifts)
+        for k, v in zip(
+            ("xv", "value_interp", "next", "complement"), values, strict=True
+        ):
+            ref = 1 - tape["value_interp"] if k == "complement" else tape[k]
+            require("shift." + k, rt.chips(v), ref)
+        for k in ("xv", "value_interp", "next"):
+            del tape[k]
+        op.shift_inputs = values
+        print("SHIFT CONSUME", number, flush=True)
     dc = front["dcore"]
     require("dcore", dc, tape["dcore"])
     print("DCORE", number, digest(dc), flush=True)
