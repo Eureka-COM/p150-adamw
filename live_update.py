@@ -126,15 +126,26 @@ def update(rt, n, prev, grad, spans):
     w, m, v, g = [put(x) for x in (*prev, grad)]
     for key, t, x in zip((*KEYS, "g"), (w, m, v, g), (*prev, grad), strict=True):
         require("upload." + key, get(t), x)
+    v_cpu = None
+
+    def sqrt(x):
+        nonlocal v_cpu
+        v_cpu = get(x)
+        return put(bridge_root(v_cpu, spans))
+
+    weight, next_m, _ = update_tensors(tt, n, w, m, v, g, const, sqrt)
+    return {"w": get(weight), "m": get(next_m), "v": v_cpu}
+
+
+def update_tensors(tt, n, w, m, v, g, const, sqrt):
+    """Use the same operation order for flat and row-sharded FP32 AdamW."""
     next_m = compensated_mac(const(1 - 0.9), g - m, m)
     next_v = refined_mac(tt, g * (1 - 0.99), g, v * 0.99)
-    v_cpu = get(next_v)
-    roots = bridge_root(v_cpu, spans)
-    den = quotient(tt, put(roots), const((1 - 0.99**n) ** 0.5)) + 1e-6
+    den = quotient(tt, sqrt(next_v), const((1 - 0.99**n) ** 0.5)) + 1e-6
     weight = w * (1 - 0.0005 * 0.01) + quotient(
         tt, next_m * (-0.0005 / (1 - 0.9**n)), den
     )
-    return {"w": get(weight), "m": get(next_m), "v": v_cpu}
+    return weight, next_m, next_v
 
 
 def match(n, loss, g, after):

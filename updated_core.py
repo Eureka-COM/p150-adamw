@@ -14,7 +14,7 @@ from projection_bits import pack, refined_mac, unpack, weights
 
 
 @torch.no_grad()
-def run(rt, make, number, *, device_read=True):
+def run(rt, make, number, *, device_read=True, cache=None):
     net, ctx, x = make(None)
     layer = net[0]
     data, _ = stack_study.batch(x, number)
@@ -40,7 +40,16 @@ def run(rt, make, number, *, device_read=True):
             parts[mem.scope + "." + suffix].squeeze(1)
             for suffix in ("proj_kf", "proj_v")
         )
-        cores.append(rt.chips(memory(rt, mem, ctx, kf, vg, device_read=device_read)))
+        fields = None
+        if cache is not None:
+            if mem.scope in cache:
+                raise ValueError("duplicate scope")
+            fields = cache[mem.scope] = {}
+        cores.append(
+            rt.chips(
+                memory(rt, mem, ctx, kf, vg, device_read=device_read, cache=fields)
+            )
+        )
     combined = torch.cat(cores, 1)
     print("UPDATED_CORE", number, digest(combined), flush=True)
     return combined

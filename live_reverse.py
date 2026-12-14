@@ -30,9 +30,17 @@ def source(path):
     return load_file(path)
 
 
-def backward(rt, number, make, front, folder):
+def backward(rt, number, make, front, folder, *, resident=None):
     tape = capture(number, factory=make)
-    op = Projection(rt, tape)
+    if resident is not None:
+        from linked_memory import validate
+
+        validate(rt, resident, tape, "consume")
+        for key in resident:
+            # Missing device lookups must fail rather than silently upload a CPU value.
+            if key != "read":
+                del tape[key]
+    op = Projection(rt, tape, resident=resident)
     dc = front["dcore"]
     require("dcore", dc, tape["dcore"])
     print("DCORE", number, digest(dc), flush=True)

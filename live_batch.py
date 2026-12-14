@@ -73,10 +73,12 @@ def read_state(path, expected):
     return seq
 
 
-def front(rt, n, make, *, cores=None):
+def front(rt, n, make, *, cores=None, resident=None):
     record = {}
     dc = rt.chips(
-        joined(rt, n, record=record, factory=make, computed_cores=cores)
+        joined(
+            rt, n, record=record, factory=make, computed_cores=cores, resident=resident
+        )
     ).contiguous()
     if len(record) != 10 or not words(dc, capture(n, factory=make)["dcore"])[0].all():
         raise ValueError("front")
