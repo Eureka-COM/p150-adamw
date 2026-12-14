@@ -1,0 +1,460 @@
+RAW linked/step9/raw.log df409978cc317d7f29ee4e038a20db58ceb4539b10e1e17ae0f4bfe72dbcd5c7
+TARGET 1chip [0]
+SOURCE result.safetensors 38b04f3d98722b4fc8a33327a8279fbf4987dfcfe7b12b37332febe2f3ac87c4
+MATCH 8 3f8180ac 199976 707829ab413847bf2abbb6238b33c3db91c9e9041129896728d6bd3f8c148616
+PREVIOUS 25d49cf8284c031b87c781a81c94a1dc1cc7fcced1fc3da021d6510e633b0efe
+BEGIN LINKED 9
+EXACT normalization 8192 8192 -
+EXACT short.proj_kf 8704 8704 -
+EXACT short.proj_v 8448 8448 -
+EXACT long.proj_kf 8704 8704 -
+EXACT long.proj_v 8448 8448 -
+KEY intra 8192 8192 -
+KEY state 8192 8192 -
+KEY norm 256 256 -
+KEY keys 8192 8192 -
+KEY short.probability 16384 16384 -
+KEY short.read_gate 256 256 -
+KEY short.value 8192 8192 -
+KEY short.scores 16384 16384 -
+KEY short.core 8192 8192 -
+KEY intra 8192 8192 -
+KEY state 8192 8192 -
+KEY norm 256 256 -
+KEY keys 8192 8192 -
+KEY long.probability 16384 16384 -
+KEY long.read_gate 256 256 -
+KEY long.value 8192 8192 -
+KEY long.scores 16384 16384 -
+KEY long.core 8192 8192 -
+UPDATED_CORE 9 71b65131118be291ef142bd84f5beb8afd4e9a6a0193d09c01fd2d49d6d7508b
+EXACT produce.p 32768 32768 -
+EXACT produce.rg 512 512 -
+EXACT produce.read 16384 16384 -
+EXACT produce.k 16384 16384 -
+EXACT produce.q 16384 16384 -
+EXACT produce.v 16384 16384 -
+EXACT produce.state 16384 16384 -
+RESIDENT produce 507d4079fbd2818a0b231b1e24158d9b9ad1d71961c0b9b6476333f44af05193
+FILE forward.safetensors 34821c91e75a7fc9f02c02ef7b5ddf40e326fb5a16f881cdd6d09dd5c64dd9e1
+HASH target ff7c19cfa1f61f3ce77272fcb5a85d5c035daf1448a79501c08df9ee3b9a8408
+FF core.bridge 16384 16384 -
+HASH cores 71b65131118be291ef142bd84f5beb8afd4e9a6a0193d09c01fd2d49d6d7508b
+HASH weights 726110910fff2b0288bf4c71236e788b7b81ee0aab7c17b026c488820500878e
+HASH input 68554ecfd75338bede7d6e2af5dc592ef964e53c515b25de552eea8a6af9dfa1
+FF residual 8192 8192 -
+FF z 8192 8192 -
+FF gate 16384 16384 -
+FF up 16384 16384 -
+DIRECT_SILU 9 16384 16384
+FF sigmoid 16384 16384 -
+FF act 16384 16384 -
+TERM down 8192 8192 -
+FF y 8192 8192 -
+FF dy 8192 8192 -
+FF dact 16384 16384 -
+FF dup 16384 16384 -
+FF diagnostic.tt_sigmoid 14910 16384 6 36ed4b8d vs 36ed4b8e
+FF dgate 16384 16384 -
+FF dw2 32768 32768 -
+FF dw1 32768 32768 -
+FF dw3 32768 32768 -
+TERM left 8192 8192 -
+TERM right 8192 8192 -
+FF dz 8192 8192 -
+FF dnorm 128 128 -
+FF dresidual 8192 8192 -
+DONE FFN 9
+FF bridge 16384 16384 -
+HASH bridge 2b62ebd72cd2e14a672adf2223038aacb21b0ca657041aae903924b96f41f0f8
+FF short.dcore 8192 8192 -
+FF long.dcore 8192 8192 -
+FF short.dwout 16384 16384 -
+FF long.dwout 16384 16384 -
+DONE memory 9
+HASH dcore 43fbe709c4621451314ce265384e1876aaf1fa6d31c0828c9d9b7e37c834d2ac
+FF scale.bridge 16384 16384 -
+FF upload 8 8 -
+FF dread 16384 16384 -
+FF dscale 8 8 -
+DONE scale 9
+DONE JOINED 9
+FILE front.safetensors a58b16ec2979838d8455de2a854864733269bf3ebb29f5f5c49204833757a6af
+EXACT consume.p 32768 32768 -
+EXACT consume.rg 512 512 -
+EXACT consume.read 16384 16384 -
+EXACT consume.k 16384 16384 -
+EXACT consume.q 16384 16384 -
+EXACT consume.v 16384 16384 -
+EXACT consume.state 16384 16384 -
+RESIDENT consume 507d4079fbd2818a0b231b1e24158d9b9ad1d71961c0b9b6476333f44af05193
+EXACT dcore 16384 16384 -
+DCORE 9 43fbe709c4621451314ce265384e1876aaf1fa6d31c0828c9d9b7e37c834d2ac
+FF dcore 16384 16384 -
+FF dread 16384 16384 -
+FF drg 512 512 -
+FF dgl 512 512 -
+FF dout 16384 16384 -
+FF dp 32768 32768 -
+FF dv 16384 16384 -
+FF ds 32768 32768 -
+FF dq 16384 16384 -
+FF dkey_branch 16384 16384 -
+FF dk 16384 16384 -
+FILE read.safetensors e47ae0fcbd0fc341d47e170ed965a229a4fd20bb397e560c2c913ed820bdfab5
+FF dbandwidth_bias 8 8 -
+FF dbandwidth_scale 8 8 -
+FF dbandwidth_exponent 8 8 -
+FF dnext 16384 16384 -
+FF dxv 16384 16384 -
+FF dvalue_interp 8 8 -
+FF dstate 16384 16384 -
+FF control.plain_sum 230 768 0 00000000 vs 2da08800
+FF dlog 768 768 -
+FF dxk 16384 16384 -
+FF ddecay 512 512 -
+FF dgate 512 512 -
+FF dkf 17408 17408 -
+FF dvg 16896 16896 -
+FF dproj_kf 34816 34816 -
+FF dproj_v 33792 33792 -
+FF dh 8192 8192 -
+BACK 7886f8909e62bc87e5cf2db355f78b9eb114b4cd5ff062884590f3912c6aedf4
+DONE LIVE BACK 9
+SOURCE back.safetensors 7886f8909e62bc87e5cf2db355f78b9eb114b4cd5ff062884590f3912c6aedf4
+DEVICE LOSS 9
+EXACT installed 200704 200704 -
+EXACT upload.w 200704 200704 -
+EXACT upload.m 200704 200704 -
+EXACT upload.v 200704 200704 -
+EXACT upload.g 200704 200704 -
+EXACT previous.w 200704 200704 -
+EXACT previous.m 200704 200704 -
+EXACT previous.v 200704 200704 -
+EXACT output 8192 8192 -
+EXACT dx 8192 8192 -
+EXACT loss 1 1 -
+EXACT short_memory.value_interp 4 4 -
+EXACT short_memory.bandwidth_bias 4 4 -
+EXACT short_memory.bandwidth_scale 4 4 -
+EXACT short_memory.bandwidth_exponent 4 4 -
+EXACT short_memory.value_scale 4 4 -
+EXACT short_memory.proj_kf.weight 17408 17408 -
+EXACT short_memory.proj_v.weight 16896 16896 -
+EXACT short_memory.proj_out.weight 16384 16384 -
+EXACT long_memory.value_interp 4 4 -
+EXACT long_memory.bandwidth_bias 4 4 -
+EXACT long_memory.bandwidth_scale 4 4 -
+EXACT long_memory.bandwidth_exponent 4 4 -
+EXACT long_memory.value_scale 4 4 -
+EXACT long_memory.proj_kf.weight 17408 17408 -
+EXACT long_memory.proj_v.weight 16896 16896 -
+EXACT long_memory.proj_out.weight 16384 16384 -
+EXACT attention_norm.weight 128 128 -
+EXACT feed_forward.w1.weight 32768 32768 -
+EXACT feed_forward.w3.weight 32768 32768 -
+EXACT feed_forward.w2.weight 32768 32768 -
+EXACT ffn_norm.weight 128 128 -
+PARAM live9 w short_memory.value_interp 0 4 4 4
+PARAM live9 w short_memory.bandwidth_bias 4 8 4 4
+PARAM live9 w short_memory.bandwidth_scale 8 12 4 4
+PARAM live9 w short_memory.bandwidth_exponent 12 16 4 4
+PARAM live9 w short_memory.value_scale 16 20 4 4
+PARAM live9 w short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM live9 w short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM live9 w short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM live9 w long_memory.value_interp 50708 50712 4 4
+PARAM live9 w long_memory.bandwidth_bias 50712 50716 4 4
+PARAM live9 w long_memory.bandwidth_scale 50716 50720 4 4
+PARAM live9 w long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM live9 w long_memory.value_scale 50724 50728 4 4
+PARAM live9 w long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM live9 w long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM live9 w long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM live9 w attention_norm.weight 101416 101544 128 128
+PARAM live9 w feed_forward.w1.weight 101544 134312 32768 32768
+PARAM live9 w feed_forward.w3.weight 134312 167080 32768 32768
+PARAM live9 w feed_forward.w2.weight 167080 199848 32768 32768
+PARAM live9 w ffn_norm.weight 199848 199976 128 128
+FIELD live9 w 199976 199976 21 21 -
+PARAM live9 m short_memory.value_interp 0 4 4 4
+PARAM live9 m short_memory.bandwidth_bias 4 8 4 4
+PARAM live9 m short_memory.bandwidth_scale 8 12 4 4
+PARAM live9 m short_memory.bandwidth_exponent 12 16 4 4
+PARAM live9 m short_memory.value_scale 16 20 4 4
+PARAM live9 m short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM live9 m short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM live9 m short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM live9 m long_memory.value_interp 50708 50712 4 4
+PARAM live9 m long_memory.bandwidth_bias 50712 50716 4 4
+PARAM live9 m long_memory.bandwidth_scale 50716 50720 4 4
+PARAM live9 m long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM live9 m long_memory.value_scale 50724 50728 4 4
+PARAM live9 m long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM live9 m long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM live9 m long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM live9 m attention_norm.weight 101416 101544 128 128
+PARAM live9 m feed_forward.w1.weight 101544 134312 32768 32768
+PARAM live9 m feed_forward.w3.weight 134312 167080 32768 32768
+PARAM live9 m feed_forward.w2.weight 167080 199848 32768 32768
+PARAM live9 m ffn_norm.weight 199848 199976 128 128
+FIELD live9 m 199976 199976 21 21 -
+PARAM live9 v short_memory.value_interp 0 4 4 4
+PARAM live9 v short_memory.bandwidth_bias 4 8 4 4
+PARAM live9 v short_memory.bandwidth_scale 8 12 4 4
+PARAM live9 v short_memory.bandwidth_exponent 12 16 4 4
+PARAM live9 v short_memory.value_scale 16 20 4 4
+PARAM live9 v short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM live9 v short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM live9 v short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM live9 v long_memory.value_interp 50708 50712 4 4
+PARAM live9 v long_memory.bandwidth_bias 50712 50716 4 4
+PARAM live9 v long_memory.bandwidth_scale 50716 50720 4 4
+PARAM live9 v long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM live9 v long_memory.value_scale 50724 50728 4 4
+PARAM live9 v long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM live9 v long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM live9 v long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM live9 v attention_norm.weight 101416 101544 128 128
+PARAM live9 v feed_forward.w1.weight 101544 134312 32768 32768
+PARAM live9 v feed_forward.w3.weight 134312 167080 32768 32768
+PARAM live9 v feed_forward.w2.weight 167080 199848 32768 32768
+PARAM live9 v ffn_norm.weight 199848 199976 128 128
+FIELD live9 v 199976 199976 21 21 -
+MATCH 9 3f7a6466 199976 96f331496c7c054201298693558cff8c459a4cb3c5fa3941a7cdc89c949de058
+STATE 9 6f4c1d7ab2b3d67340f31c0213fd79b51097190db3ca63196b92e6692e4389db
+GRADIENT 9 199976 5572d46f7eacc7e88d55fe63599d38c8c8fe5bf41feddbe53f8475266bb6ffd2
+FILE result.safetensors e0b5a2a861ff3e5b9144125e5b42ca73b71d993d00b837818b06c668fe3e0ed1
+DONE LIVE UPDATE 9
+DONE LINKED 9
+EXIT 0
+RAW linked/step10/raw.log 3406e7cde72b84328f7c4f338ecd0826b5d844f0ccb2a4fbbbf84175dfd2d61e
+TARGET 1chip [0]
+SOURCE result.safetensors e0b5a2a861ff3e5b9144125e5b42ca73b71d993d00b837818b06c668fe3e0ed1
+MATCH 9 3f7a6466 199976 96f331496c7c054201298693558cff8c459a4cb3c5fa3941a7cdc89c949de058
+PREVIOUS 6f4c1d7ab2b3d67340f31c0213fd79b51097190db3ca63196b92e6692e4389db
+BEGIN LINKED 10
+EXACT normalization 8192 8192 -
+EXACT short.proj_kf 8704 8704 -
+EXACT short.proj_v 8448 8448 -
+EXACT long.proj_kf 8704 8704 -
+EXACT long.proj_v 8448 8448 -
+KEY intra 8192 8192 -
+KEY state 8192 8192 -
+KEY norm 256 256 -
+KEY keys 8192 8192 -
+KEY short.probability 16384 16384 -
+KEY short.read_gate 256 256 -
+KEY short.value 8192 8192 -
+KEY short.scores 16384 16384 -
+KEY short.core 8192 8192 -
+KEY intra 8192 8192 -
+KEY state 8192 8192 -
+KEY norm 256 256 -
+KEY keys 8192 8192 -
+KEY long.probability 16384 16384 -
+KEY long.read_gate 256 256 -
+KEY long.value 8192 8192 -
+KEY long.scores 16384 16384 -
+KEY long.core 8192 8192 -
+UPDATED_CORE 10 097ff840990028a558db669ef80a9b20cffdd8d8b24840a1b744d8ca5feb68c2
+EXACT produce.p 32768 32768 -
+EXACT produce.rg 512 512 -
+EXACT produce.read 16384 16384 -
+EXACT produce.k 16384 16384 -
+EXACT produce.q 16384 16384 -
+EXACT produce.v 16384 16384 -
+EXACT produce.state 16384 16384 -
+RESIDENT produce db77ff0e382ebb0a2b89dc4881ab70c421fd49ba067aa8a7dd58f38abfaf784b
+FILE forward.safetensors 8d959e34e71b5ff762248cc12ca18bdea9634d2f883b69531ca16ed2da02509d
+HASH target bbb73eb39b5b95d4f7d86f06e936cbf8d75cd2d6b53fc51496c8767724ebc5c6
+FF core.bridge 16384 16384 -
+HASH cores 097ff840990028a558db669ef80a9b20cffdd8d8b24840a1b744d8ca5feb68c2
+HASH weights a79d87c9f1cdbd0ca7feb4104752dc7f681fa247ae4aa8c3f8ff66b463de1571
+HASH input 7cf0c9d74ac09b8b6917d227148a2b4d46604e248e4771780f3519e3707da157
+FF residual 8192 8192 -
+FF z 8192 8192 -
+FF gate 16384 16384 -
+FF up 16384 16384 -
+DIRECT_SILU 10 16384 16384
+FF sigmoid 16384 16384 -
+FF act 16384 16384 -
+TERM down 8192 8192 -
+FF y 8192 8192 -
+FF dy 8192 8192 -
+FF dact 16384 16384 -
+FF dup 16384 16384 -
+FF diagnostic.tt_sigmoid 14879 16384 0 38543a29 vs 38543a28
+FF dgate 16384 16384 -
+FF dw2 32768 32768 -
+FF dw1 32768 32768 -
+FF dw3 32768 32768 -
+TERM left 8192 8192 -
+TERM right 8192 8192 -
+FF dz 8192 8192 -
+FF dnorm 128 128 -
+FF dresidual 8192 8192 -
+DONE FFN 10
+FF bridge 16384 16384 -
+HASH bridge ba04e1fd3350ebfecdfd972a752fef375d0c46c4ed345fde8d24eb5d146ea56e
+FF short.dcore 8192 8192 -
+FF long.dcore 8192 8192 -
+FF short.dwout 16384 16384 -
+FF long.dwout 16384 16384 -
+DONE memory 10
+HASH dcore fe27b5d3b46a93aec72f193c3809ac1712812873503641529bc5cd3c9fe09445
+FF scale.bridge 16384 16384 -
+FF upload 8 8 -
+FF dread 16384 16384 -
+FF dscale 8 8 -
+DONE scale 10
+DONE JOINED 10
+FILE front.safetensors 0f397486a2289371599c4f0f3a194e0b04abb0785c0964119dde0f1369913b1a
+EXACT consume.p 32768 32768 -
+EXACT consume.rg 512 512 -
+EXACT consume.read 16384 16384 -
+EXACT consume.k 16384 16384 -
+EXACT consume.q 16384 16384 -
+EXACT consume.v 16384 16384 -
+EXACT consume.state 16384 16384 -
+RESIDENT consume db77ff0e382ebb0a2b89dc4881ab70c421fd49ba067aa8a7dd58f38abfaf784b
+EXACT dcore 16384 16384 -
+DCORE 10 fe27b5d3b46a93aec72f193c3809ac1712812873503641529bc5cd3c9fe09445
+FF dcore 16384 16384 -
+FF dread 16384 16384 -
+FF drg 512 512 -
+FF dgl 512 512 -
+FF dout 16384 16384 -
+FF dp 32768 32768 -
+FF dv 16384 16384 -
+FF ds 32768 32768 -
+FF dq 16384 16384 -
+FF dkey_branch 16384 16384 -
+FF dk 16384 16384 -
+FILE read.safetensors a588c54807776b123744fc42c3d60a8e1e430e3389c8ecd924e6ecbfc4c3ee18
+FF dbandwidth_bias 8 8 -
+FF dbandwidth_scale 8 8 -
+FF dbandwidth_exponent 8 8 -
+FF dnext 16384 16384 -
+FF dxv 16384 16384 -
+FF dvalue_interp 8 8 -
+FF dstate 16384 16384 -
+FF control.plain_sum 240 768 0 ad700000 vs ad5c0000
+FF dlog 768 768 -
+FF dxk 16384 16384 -
+FF ddecay 512 512 -
+FF dgate 512 512 -
+FF dkf 17408 17408 -
+FF dvg 16896 16896 -
+FF dproj_kf 34816 34816 -
+FF dproj_v 33792 33792 -
+FF dh 8192 8192 -
+BACK 5769284e7629220b2bede54989b4237ca2bb0f1555b0adf66b9491f09ff0cb0e
+DONE LIVE BACK 10
+SOURCE back.safetensors 5769284e7629220b2bede54989b4237ca2bb0f1555b0adf66b9491f09ff0cb0e
+DEVICE LOSS 10
+EXACT installed 200704 200704 -
+EXACT upload.w 200704 200704 -
+EXACT upload.m 200704 200704 -
+EXACT upload.v 200704 200704 -
+EXACT upload.g 200704 200704 -
+EXACT previous.w 200704 200704 -
+EXACT previous.m 200704 200704 -
+EXACT previous.v 200704 200704 -
+EXACT output 8192 8192 -
+EXACT dx 8192 8192 -
+EXACT loss 1 1 -
+EXACT short_memory.value_interp 4 4 -
+EXACT short_memory.bandwidth_bias 4 4 -
+EXACT short_memory.bandwidth_scale 4 4 -
+EXACT short_memory.bandwidth_exponent 4 4 -
+EXACT short_memory.value_scale 4 4 -
+EXACT short_memory.proj_kf.weight 17408 17408 -
+EXACT short_memory.proj_v.weight 16896 16896 -
+EXACT short_memory.proj_out.weight 16384 16384 -
+EXACT long_memory.value_interp 4 4 -
+EXACT long_memory.bandwidth_bias 4 4 -
+EXACT long_memory.bandwidth_scale 4 4 -
+EXACT long_memory.bandwidth_exponent 4 4 -
+EXACT long_memory.value_scale 4 4 -
+EXACT long_memory.proj_kf.weight 17408 17408 -
+EXACT long_memory.proj_v.weight 16896 16896 -
+EXACT long_memory.proj_out.weight 16384 16384 -
+EXACT attention_norm.weight 128 128 -
+EXACT feed_forward.w1.weight 32768 32768 -
+EXACT feed_forward.w3.weight 32768 32768 -
+EXACT feed_forward.w2.weight 32768 32768 -
+EXACT ffn_norm.weight 128 128 -
+PARAM live10 w short_memory.value_interp 0 4 4 4
+PARAM live10 w short_memory.bandwidth_bias 4 8 4 4
+PARAM live10 w short_memory.bandwidth_scale 8 12 4 4
+PARAM live10 w short_memory.bandwidth_exponent 12 16 4 4
+PARAM live10 w short_memory.value_scale 16 20 4 4
+PARAM live10 w short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM live10 w short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM live10 w short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM live10 w long_memory.value_interp 50708 50712 4 4
+PARAM live10 w long_memory.bandwidth_bias 50712 50716 4 4
+PARAM live10 w long_memory.bandwidth_scale 50716 50720 4 4
+PARAM live10 w long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM live10 w long_memory.value_scale 50724 50728 4 4
+PARAM live10 w long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM live10 w long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM live10 w long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM live10 w attention_norm.weight 101416 101544 128 128
+PARAM live10 w feed_forward.w1.weight 101544 134312 32768 32768
+PARAM live10 w feed_forward.w3.weight 134312 167080 32768 32768
+PARAM live10 w feed_forward.w2.weight 167080 199848 32768 32768
+PARAM live10 w ffn_norm.weight 199848 199976 128 128
+FIELD live10 w 199976 199976 21 21 -
+PARAM live10 m short_memory.value_interp 0 4 4 4
+PARAM live10 m short_memory.bandwidth_bias 4 8 4 4
+PARAM live10 m short_memory.bandwidth_scale 8 12 4 4
+PARAM live10 m short_memory.bandwidth_exponent 12 16 4 4
+PARAM live10 m short_memory.value_scale 16 20 4 4
+PARAM live10 m short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM live10 m short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM live10 m short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM live10 m long_memory.value_interp 50708 50712 4 4
+PARAM live10 m long_memory.bandwidth_bias 50712 50716 4 4
+PARAM live10 m long_memory.bandwidth_scale 50716 50720 4 4
+PARAM live10 m long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM live10 m long_memory.value_scale 50724 50728 4 4
+PARAM live10 m long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM live10 m long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM live10 m long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM live10 m attention_norm.weight 101416 101544 128 128
+PARAM live10 m feed_forward.w1.weight 101544 134312 32768 32768
+PARAM live10 m feed_forward.w3.weight 134312 167080 32768 32768
+PARAM live10 m feed_forward.w2.weight 167080 199848 32768 32768
+PARAM live10 m ffn_norm.weight 199848 199976 128 128
+FIELD live10 m 199976 199976 21 21 -
+PARAM live10 v short_memory.value_interp 0 4 4 4
+PARAM live10 v short_memory.bandwidth_bias 4 8 4 4
+PARAM live10 v short_memory.bandwidth_scale 8 12 4 4
+PARAM live10 v short_memory.bandwidth_exponent 12 16 4 4
+PARAM live10 v short_memory.value_scale 16 20 4 4
+PARAM live10 v short_memory.proj_kf.weight 20 17428 17408 17408
+PARAM live10 v short_memory.proj_v.weight 17428 34324 16896 16896
+PARAM live10 v short_memory.proj_out.weight 34324 50708 16384 16384
+PARAM live10 v long_memory.value_interp 50708 50712 4 4
+PARAM live10 v long_memory.bandwidth_bias 50712 50716 4 4
+PARAM live10 v long_memory.bandwidth_scale 50716 50720 4 4
+PARAM live10 v long_memory.bandwidth_exponent 50720 50724 4 4
+PARAM live10 v long_memory.value_scale 50724 50728 4 4
+PARAM live10 v long_memory.proj_kf.weight 50728 68136 17408 17408
+PARAM live10 v long_memory.proj_v.weight 68136 85032 16896 16896
+PARAM live10 v long_memory.proj_out.weight 85032 101416 16384 16384
+PARAM live10 v attention_norm.weight 101416 101544 128 128
+PARAM live10 v feed_forward.w1.weight 101544 134312 32768 32768
+PARAM live10 v feed_forward.w3.weight 134312 167080 32768 32768
+PARAM live10 v feed_forward.w2.weight 167080 199848 32768 32768
+PARAM live10 v ffn_norm.weight 199848 199976 128 128
+FIELD live10 v 199976 199976 21 21 -
+MATCH 10 3f72215c 199976 cf383b476e08e97995e0c353be11fa8175a5f2da0bfad06119193f4b0cb4fea6
+STATE 10 283ee383585377e13c42c8b9fb8c361d85f4ecae67b00b639efed5501b75d23e
+GRADIENT 10 199976 b37f8c169db0b3c3c5192edab745b05a546e7ec80d89e1c787ace363d85b7c3e
+FILE result.safetensors 68bc0068aa69e00e515bb969f244083ebdd3026bce7465fb6994c733faa148a1
+DONE LIVE UPDATE 10
+DONE LINKED 10
+EXIT 0
