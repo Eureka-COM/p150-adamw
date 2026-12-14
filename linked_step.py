@@ -39,7 +39,7 @@ def resume(previous, n):
     return read_state(previous, digest(*states.values()))
 
 
-def run(rt, n, previous, folder):
+def run(rt, n, previous, folder, *, device_root=None):
     state = resume(previous, n)
     make = factory_for(state[0])
     print("BEGIN LINKED", n, flush=True)
@@ -61,6 +61,7 @@ def run(rt, n, previous, folder):
         source(folder / "back.safetensors"),
         folder,
         device_loss=True,
+        device_root=device_root,
     )
     print("DONE LINKED", n, flush=True)
 

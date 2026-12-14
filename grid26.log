@@ -1,4 +1,4 @@
-PREFIX ONLY g326-chain-161909 648cf0810c38323797a68d684335d3b1505c4910539214938d3db2c40d03af16
+PREFIX ONLY g326-chain-161909 dea46a400072ea7aad0b32e2db8398cd94b9c3086310018e19313d7e11cf0801
 SOURCE LIST a3688a2e3abf801134e54b5b5870f001d060311f52bca3b025517429e670ff30
 TARGET 1chip [0]
 INITIAL e103a9b8e571f58e2b002e8b38b1e4cbdb626c0c891beb68bfcd35be965cff86
@@ -87,6 +87,96 @@ STATE 1 274c81e7335ac3b0d6db011c32642f8e126ca92b285c3d3d5320141f4853ef38
 FILE result.safetensors 18fa9de33261db6f9ebada83d337895189593db68884ff2ebebd6f4e03d2896e
 DONE LIVE UPDATE 1
 DONE LINKED 1
+SOURCE result.safetensors 18fa9de33261db6f9ebada83d337895189593db68884ff2ebebd6f4e03d2896e
+MATCH 1 3fa8cd8d 199976 53cf070b58c95408e4f59393e4cb81a285b1acf21aec139b38ae56a65019985f
+PREVIOUS 274c81e7335ac3b0d6db011c32642f8e126ca92b285c3d3d5320141f4853ef38
+BEGIN LINKED 2
+EXACT normalization 8192 8192 -
+EXACT short.proj_kf 8704 8704 -
+EXACT short.proj_v 8448 8448 -
+EXACT long.proj_kf 8704 8704 -
+EXACT long.proj_v 8448 8448 -
+EXP GRID 128
+DOT scan.forward 32 32
+WINDOW FORWARD 1f07c3bbae536e0dc7b3f81f4a3487414a83fefda89d57b5c86bc591b9576d28
+EXACT produce.p 32768 32768 -
+EXACT produce.rg 512 512 -
+EXACT produce.read 16384 16384 -
+EXACT produce.k 16384 16384 -
+EXACT produce.q 16384 16384 -
+EXACT produce.v 16384 16384 -
+EXACT produce.state 16384 16384 -
+RESIDENT produce 92c9421559f76114055701cc3d1a314406bfd1155b7351ecab926d682617e497
+FILE forward.safetensors 2931052c23ba607b162c3e7bd5ade3bde8bd56f71ae5dece65e408f7af265b70
+HASH target ddaecda053baee4278e5443ffd5458a428aeb51c5dff92a8c035d6b55c979dee
+HASH cores cb976c074fa475327604c63e3e2849332a5df538fc5cfd589a1762fe7e719de2
+HASH weights 991a01ff908b7fd555e56009a218d61fa74772d5908e80dac754c54089188b37
+HASH input aed3ff2034873b6b27c2d550b2e94cf7d08b2c3725afc8da28fbeb2695690bd4
+DONE FFN 2
+HASH bridge b08a2d1d5067d5ab9e723a414fa37182dcd238017852b994f0879653fef4305c
+DONE memory 2
+HASH dcore 9de950582f131ef4f9aac7bbc31f2ef00fcee8500efd2e425d427bfb83ce063b
+DONE scale 2
+DONE JOINED 2
+FILE front.safetensors c24715d00fe73486ab6254336d9bf5f60f19a4453b3f24a2e2895dde7a8424a9
+EXACT consume.p 32768 32768 -
+EXACT consume.rg 512 512 -
+EXACT consume.read 16384 16384 -
+EXACT consume.k 16384 16384 -
+EXACT consume.q 16384 16384 -
+EXACT consume.v 16384 16384 -
+EXACT consume.state 16384 16384 -
+RESIDENT consume 92c9421559f76114055701cc3d1a314406bfd1155b7351ecab926d682617e497
+EXACT dcore 16384 16384 -
+FILE read.safetensors 48b31697d5b8bdcff66227eb569c080e94a03fa5a0f92c2427b8f3790a253114
+DOT scan.du 32 32
+DOT scan.da 32 32
+FF dlog 768 768 -
+WINDOW REVERSE
+DONE LIVE BACK 2
+SOURCE back.safetensors fbd726a2aa0bb7860beb1e46d5c1a0a9b1826cb3ee37e42e819c7d7c1f2a3a7f
+EXACT installed 200704 200704 -
+EXACT upload.w 200704 200704 -
+EXACT upload.m 200704 200704 -
+EXACT upload.v 200704 200704 -
+EXACT upload.g 200704 200704 -
+EXACT previous.w 200704 200704 -
+EXACT previous.m 200704 200704 -
+EXACT previous.v 200704 200704 -
+EXACT output 8192 8192 -
+EXACT dx 8192 8192 -
+EXACT loss 1 1 -
+EXACT short_memory.value_interp 4 4 -
+EXACT short_memory.bandwidth_bias 4 4 -
+EXACT short_memory.bandwidth_scale 4 4 -
+EXACT short_memory.bandwidth_exponent 4 4 -
+EXACT short_memory.value_scale 4 4 -
+EXACT short_memory.proj_kf.weight 17408 17408 -
+EXACT short_memory.proj_v.weight 16896 16896 -
+EXACT short_memory.proj_out.weight 16384 16384 -
+EXACT long_memory.value_interp 4 4 -
+EXACT long_memory.bandwidth_bias 4 4 -
+EXACT long_memory.bandwidth_scale 4 4 -
+EXACT long_memory.bandwidth_exponent 4 4 -
+EXACT long_memory.value_scale 4 4 -
+EXACT long_memory.proj_kf.weight 17408 17408 -
+EXACT long_memory.proj_v.weight 16896 16896 -
+EXACT long_memory.proj_out.weight 16384 16384 -
+EXACT attention_norm.weight 128 128 -
+EXACT feed_forward.w1.weight 32768 32768 -
+EXACT feed_forward.w3.weight 32768 32768 -
+EXACT feed_forward.w2.weight 32768 32768 -
+EXACT ffn_norm.weight 128 128 -
+FIELD live2 w 199976 199976 21 21 -
+FIELD live2 m 199976 199976 21 21 -
+FIELD live2 v 199976 199976 21 21 -
+MATCH 2 3fa1a566 199976 d45f6dcf8c64b13166c911233e2877cf35dde56394ce749a34b8237c39799e8a
+STATE 2 6fc1fc855bd7983e7e471bfa8fc1e13360a7ad94157109c4ed7a37bb6bf852c3
+FILE result.safetensors fff88814cabcbad8248fbf1de0cedc6f22db9631c6f10c16a82a5e6123cc423a
+DONE LIVE UPDATE 2
+DONE LINKED 2
 LINKED 1 loss 1.3187729120254517 forward 115200 grad 199976 state 599928 sha 18fa9de33261db6f9ebada83d337895189593db68884ff2ebebd6f4e03d2896e
 GRID CHECKED 1 18fa9de33261db6f9ebada83d337895189593db68884ff2ebebd6f4e03d2896e
-PASS PREFIX 1
+LINKED 2 loss 1.2628600597381592 forward 115200 grad 199976 state 599928 sha fff88814cabcbad8248fbf1de0cedc6f22db9631c6f10c16a82a5e6123cc423a
+GRID CHECKED 2 fff88814cabcbad8248fbf1de0cedc6f22db9631c6f10c16a82a5e6123cc423a
+PASS PREFIX 2

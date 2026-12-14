@@ -115,7 +115,7 @@ def assembled(rt, n, make, front, back, *, device_loss=False):
     return weights, grad, spans, out, dx, loss
 
 
-def update(rt, n, prev, grad, spans):
+def update(rt, n, prev, grad, spans, *, device_root=None):
     tt = rt.ttnn.tt
 
     def put(x):
@@ -130,6 +130,20 @@ def update(rt, n, prev, grad, spans):
     w, m, v, g = [put(x) for x in (*prev, grad)]
     for key, t, x in zip((*KEYS, "g"), (w, m, v, g), (*prev, grad), strict=True):
         require("upload." + key, get(t), x)
+    if device_root is not None:
+        roots = []
+
+        def apply(t):
+            r = device_root(t)
+            roots.append(r)
+            return r
+
+        weight, next_m, next_v = update_tensors(tt, n, w, m, v, g, const, apply)
+        values = {"w": get(weight), "m": get(next_m), "v": get(next_v)}
+        # Reference readback only after the weight has already been computed.
+        require("profile.sqrt", get(roots[0]), bridge_root(values["v"], spans))
+        print("DEVICE ROOT", n, flush=True)
+        return values
     v_cpu = None
 
     def sqrt(x):
@@ -167,13 +181,13 @@ def match(n, loss, g, after):
     print(line, flush=True)
 
 
-def run(rt, n, prev, front, back, folder, *, device_loss=False):
+def run(rt, n, prev, front, back, folder, *, device_loss=False, device_root=None):
     make = factory_for(prev[0])
     w, g, spans, out, dx, loss = assembled(
         rt, n, make, front, back, device_loss=device_loss
     )
     require("installed", w, prev[0])
-    actual = update(rt, n, prev, g, spans)
+    actual = update(rt, n, prev, g, spans, device_root=device_root)
     # Do not construct the independent reference until the TT update has returned.
     pre, ref_g, ref_spans, ref_out, ref_dx, ref_loss, ref_states = reference(n)
     if spans != ref_spans:
