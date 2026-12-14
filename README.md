@@ -1,5 +1,13 @@
 # p150a | AdamW
 
+## 第2回の検証
+
+**別プロセスでTP4の12更新が完全一致。標準epsで最大絶対差9.94×10⁻⁴**　[結果の抜粋](series2.log) ・ [全体の定量評価](https://github.com/Eureka-COM/p150-oss-compat/blob/main/PROGRESS.md)
+
+[保存順の独立検査](check_sampler.py) は保存先の mosaic ディレクトリを引数に取り、WSLのTT-NN用Pythonで実行する。2個と13個の保存点について、合成データの次の位置・乱数状態・目標値・損失を再生。対象は[MosaicBlock](https://github.com/Eureka-COM/p150-pytorch/blob/main/mosaic_train.py)。乱数はホスト側の専用生成器。一般のデータローダーとドロップアウトは対象外。Qwen2の標準epsは調査継続。
+
+[Windowsの実行フォルダ](https://github.com/Eureka-COM/p150-windows) から `study.cmd mosaic1` ・ `study.cmd mosaic4`。対象はBlackholeシミュレーター。
+
 ## 保存した入力による検証
 
 [全体の結果と環境の準備](https://github.com/Eureka-COM/p150-oss-compat/blob/main/STAGE0.md) ・ `python -B -m unittest discover -v`
