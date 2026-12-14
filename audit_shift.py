@@ -39,8 +39,11 @@ def markers(n):
     ]
 
 
-def verify_events(rows, end):
-    check(7 <= end <= 10, "range")
+TENTH = "68bc0068aa69e00e515bb969f244083ebdd3026bce7465fb6994c733faa148a1"
+
+
+def verify_events(rows, end, *, first=7):
+    check(first in (7, 11) and first <= end <= (10 if first == 7 else 20), "range")
     check(filtered(rows, "TARGET ") == ["TARGET 1chip [0]"], "target")
     check(
         not any(
@@ -69,8 +72,8 @@ def verify_events(rows, end):
         "DONE LINKED ",
         "EXIT ",
     )
-    wanted = [line for n in range(7, end + 1) for line in markers(n)]
-    if end == 10:
+    wanted = [line for n in range(first, end + 1) for line in markers(n)]
+    if end == (10 if first == 7 else 20):
         wanted.append("EXIT 0")
     check(
         [line for line in rows if line.lstrip().startswith(tags)] == wanted
@@ -79,14 +82,17 @@ def verify_events(rows, end):
     )
 
 
-def audit(job, base, end, raw):
+def audit(job, base, end, raw, *, first=7):
     rows = raw.read_text().splitlines()
     previous = base / "g327-next-165950/step6/result.safetensors"
     expected = SIXTH
-    check(sha(previous) == expected, "step 6")
-    verify_events(rows, end)
+    if first == 11:
+        previous = base / "g329-shift-174212/step10/result.safetensors"
+        expected = TENTH
+    check(sha(previous) == expected, f"step {first - 1}")
+    verify_events(rows, end, first=first)
     start = 0
-    for n in range(7, end + 1):
+    for n in range(first, end + 1):
         stop = rows.index(f"DONE LINKED {n}") + 1
         part = rows[start:stop]
         folder = job / f"step{n}"
@@ -99,7 +105,7 @@ def audit(job, base, end, raw):
         expected = sha(previous)
         print("CROSS", n, 5, expected, flush=True)
         start = stop
-    print("PASS FINAL" if end == 10 else "PASS PREFIX", end)
+    print("PASS FINAL" if end == (10 if first == 7 else 20) else "PASS PREFIX", end)
 
 
 if __name__ == "__main__":
@@ -108,6 +114,7 @@ if __name__ == "__main__":
     p.add_argument("base", type=Path)
     p.add_argument("last", type=int)
     p.add_argument("raw", type=Path)
+    p.add_argument("--first", choices=(7, 11), type=int, default=7)
     args = p.parse_args()
     torch.set_num_threads(1)
-    audit(args.job, args.base, args.last, args.raw)
+    audit(args.job, args.base, args.last, args.raw, first=args.first)

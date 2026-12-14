@@ -1,0 +1,277 @@
+RAW step23.log 42789706424ed9994729e5ad1b8efaf688666d698798c31add15de90b2f6cd80
+TARGET 1chip [0]
+SOURCE result.safetensors 9bf7e9f49f5376505ad4dad559724176b3112c16daf93b45234d6076bdc38507
+MATCH 22 3f28af5f 199976 58df1b90538a755fe835511c4ac20bce453f88cf2c7500c50fab53df4e78b0bd
+PREVIOUS cd8ed6bf68be48d9309c8beab506ffaec046ec40eb84c1530a548e772f7db17f
+BEGIN LINKED 23
+EXACT normalization 8192 8192 -
+EXACT short.proj_kf 8704 8704 -
+EXACT short.proj_v 8448 8448 -
+EXACT long.proj_kf 8704 8704 -
+EXACT long.proj_v 8448 8448 -
+EXACT produce.p 32768 32768 -
+EXACT produce.rg 512 512 -
+EXACT produce.read 16384 16384 -
+EXACT produce.k 16384 16384 -
+EXACT produce.q 16384 16384 -
+EXACT produce.v 16384 16384 -
+EXACT produce.state 16384 16384 -
+RESIDENT produce 1dcc8d64993aff2b99c3ee22bef65251f1dbba2abbe3f6a68925db43bbc9a742
+FILE forward.safetensors c148ebbf7301cb1c1c0041ea02eb480103d96ffa2d3029398718231a9896a955
+FF core.bridge 16384 16384 -
+FF residual 8192 8192 -
+FF z 8192 8192 -
+FF gate 16384 16384 -
+FF up 16384 16384 -
+FF sigmoid 16384 16384 -
+FF act 16384 16384 -
+FF y 8192 8192 -
+FF dy 8192 8192 -
+FF dact 16384 16384 -
+FF dup 16384 16384 -
+FF diagnostic.tt_sigmoid 14984 16384 14 36f00070 vs 36f0006e
+FF dgate 16384 16384 -
+FF dw2 32768 32768 -
+FF dw1 32768 32768 -
+FF dw3 32768 32768 -
+FF dz 8192 8192 -
+FF dnorm 128 128 -
+FF dresidual 8192 8192 -
+FF bridge 16384 16384 -
+FF short.dcore 8192 8192 -
+FF long.dcore 8192 8192 -
+FF short.dwout 16384 16384 -
+FF long.dwout 16384 16384 -
+FF scale.bridge 16384 16384 -
+FF upload 8 8 -
+FF dread 16384 16384 -
+FF dscale 8 8 -
+FILE front.safetensors 10e9318ba0d3e47635247bead66ffdff45d29cbda01a9d51b3cfa27b8229df0a
+EXACT consume.p 32768 32768 -
+EXACT consume.rg 512 512 -
+EXACT consume.read 16384 16384 -
+EXACT consume.k 16384 16384 -
+EXACT consume.q 16384 16384 -
+EXACT consume.v 16384 16384 -
+EXACT consume.state 16384 16384 -
+RESIDENT consume 1dcc8d64993aff2b99c3ee22bef65251f1dbba2abbe3f6a68925db43bbc9a742
+EXACT dcore 16384 16384 -
+FF dcore 16384 16384 -
+FF dread 16384 16384 -
+FF drg 512 512 -
+FF dgl 512 512 -
+FF dout 16384 16384 -
+FF dp 32768 32768 -
+FF dv 16384 16384 -
+FF ds 32768 32768 -
+FF dq 16384 16384 -
+FF dkey_branch 16384 16384 -
+FF dk 16384 16384 -
+FILE read.safetensors f631273b24ebb8cbffd7ab1a3cb39c3c801bf3874bf21d773331f2c40e94f424
+FF dbandwidth_bias 8 8 -
+FF dbandwidth_scale 8 8 -
+FF dbandwidth_exponent 8 8 -
+FF dnext 16384 16384 -
+FF dxv 16384 16384 -
+FF dvalue_interp 8 8 -
+FF dstate 16384 16384 -
+FF control.plain_sum 228 768 0 ad078000 vs ad008000
+FF dlog 768 768 -
+FF dxk 16384 16384 -
+FF ddecay 512 512 -
+FF dgate 512 512 -
+FF dkf 17408 17408 -
+FF dvg 16896 16896 -
+FF dproj_kf 34816 34816 -
+FF dproj_v 33792 33792 -
+FF dh 8192 8192 -
+SOURCE back.safetensors 1dcd2a8050ab494fec46af983645fec274b9cc0e632744ad8d732a5ba1412f64
+DEVICE LOSS 23
+EXACT installed 200704 200704 -
+EXACT upload.w 200704 200704 -
+EXACT upload.m 200704 200704 -
+EXACT upload.v 200704 200704 -
+EXACT upload.g 200704 200704 -
+EXACT previous.w 200704 200704 -
+EXACT previous.m 200704 200704 -
+EXACT previous.v 200704 200704 -
+EXACT output 8192 8192 -
+EXACT dx 8192 8192 -
+EXACT loss 1 1 -
+EXACT short_memory.value_interp 4 4 -
+EXACT short_memory.bandwidth_bias 4 4 -
+EXACT short_memory.bandwidth_scale 4 4 -
+EXACT short_memory.bandwidth_exponent 4 4 -
+EXACT short_memory.value_scale 4 4 -
+EXACT short_memory.proj_kf.weight 17408 17408 -
+EXACT short_memory.proj_v.weight 16896 16896 -
+EXACT short_memory.proj_out.weight 16384 16384 -
+EXACT long_memory.value_interp 4 4 -
+EXACT long_memory.bandwidth_bias 4 4 -
+EXACT long_memory.bandwidth_scale 4 4 -
+EXACT long_memory.bandwidth_exponent 4 4 -
+EXACT long_memory.value_scale 4 4 -
+EXACT long_memory.proj_kf.weight 17408 17408 -
+EXACT long_memory.proj_v.weight 16896 16896 -
+EXACT long_memory.proj_out.weight 16384 16384 -
+EXACT attention_norm.weight 128 128 -
+EXACT feed_forward.w1.weight 32768 32768 -
+EXACT feed_forward.w3.weight 32768 32768 -
+EXACT feed_forward.w2.weight 32768 32768 -
+EXACT ffn_norm.weight 128 128 -
+MATCH 23 3f23a321 199976 e52ee27698b088671fb19ff6d4aa79114b6075ef2f36fba669773331fa3b9e8a
+STATE 23 86e15065b75c08b0b34e463cae8234da5991d7f30dbaf2fea8d149461e9c93c7
+FILE result.safetensors ca1610f0ea743a4d21b0157ac08987b9c30aba2fc94d110386b48ccf4c0a87eb
+DONE LINKED 23
+EXIT 0
+RAW step24.log bdece8ef424575c5121d34641337fb95bf93c9cb2df730eaa89ef36dc7fdcaf2
+TARGET 1chip [0]
+SOURCE result.safetensors ca1610f0ea743a4d21b0157ac08987b9c30aba2fc94d110386b48ccf4c0a87eb
+MATCH 23 3f23a321 199976 e52ee27698b088671fb19ff6d4aa79114b6075ef2f36fba669773331fa3b9e8a
+PREVIOUS 86e15065b75c08b0b34e463cae8234da5991d7f30dbaf2fea8d149461e9c93c7
+BEGIN LINKED 24
+EXACT normalization 8192 8192 -
+EXACT short.proj_kf 8704 8704 -
+EXACT short.proj_v 8448 8448 -
+EXACT long.proj_kf 8704 8704 -
+EXACT long.proj_v 8448 8448 -
+EXACT produce.p 32768 32768 -
+EXACT produce.rg 512 512 -
+EXACT produce.read 16384 16384 -
+EXACT produce.k 16384 16384 -
+EXACT produce.q 16384 16384 -
+EXACT produce.v 16384 16384 -
+EXACT produce.state 16384 16384 -
+RESIDENT produce 7dfc094e6a26ca169a6a4aa0ea7194c0d6c7653445fda11cbce1bbb55b832697
+FILE forward.safetensors e23e19dac7694462a217488d7a14dc9701c407880da133e31c94c6c3c3d36de0
+FF core.bridge 16384 16384 -
+FF residual 8192 8192 -
+FF z 8192 8192 -
+FF gate 16384 16384 -
+FF up 16384 16384 -
+FF sigmoid 16384 16384 -
+FF act 16384 16384 -
+FF y 8192 8192 -
+FF dy 8192 8192 -
+FF dact 16384 16384 -
+FF dup 16384 16384 -
+FF diagnostic.tt_sigmoid 14949 16384 7 b6da6abb vs b6da6ab9
+FF dgate 16384 16384 -
+FF dw2 32768 32768 -
+FF dw1 32768 32768 -
+FF dw3 32768 32768 -
+FF dz 8192 8192 -
+FF dnorm 128 128 -
+FF dresidual 8192 8192 -
+FF bridge 16384 16384 -
+FF short.dcore 8192 8192 -
+FF long.dcore 8192 8192 -
+FF short.dwout 16384 16384 -
+FF long.dwout 16384 16384 -
+FF scale.bridge 16384 16384 -
+FF upload 8 8 -
+FF dread 16384 16384 -
+FF dscale 8 8 -
+FILE front.safetensors 20f3fba051d516a26b2101a49c0b780904f5dc59ce2edcd194d80fa9b4ff3432
+EXACT consume.p 32768 32768 -
+EXACT consume.rg 512 512 -
+EXACT consume.read 16384 16384 -
+EXACT consume.k 16384 16384 -
+EXACT consume.q 16384 16384 -
+EXACT consume.v 16384 16384 -
+EXACT consume.state 16384 16384 -
+RESIDENT consume 7dfc094e6a26ca169a6a4aa0ea7194c0d6c7653445fda11cbce1bbb55b832697
+EXACT dcore 16384 16384 -
+FF dcore 16384 16384 -
+FF dread 16384 16384 -
+FF drg 512 512 -
+FF dgl 512 512 -
+FF dout 16384 16384 -
+FF dp 32768 32768 -
+FF dv 16384 16384 -
+FF ds 32768 32768 -
+FF dq 16384 16384 -
+FF dkey_branch 16384 16384 -
+FF dk 16384 16384 -
+FILE read.safetensors 24f834b40ad50ad3c265bf6ed2e5a26e37fd7d8a9bd8a78b4596b1a9a84d59d6
+FF dbandwidth_bias 8 8 -
+FF dbandwidth_scale 8 8 -
+FF dbandwidth_exponent 8 8 -
+FF dnext 16384 16384 -
+FF dxv 16384 16384 -
+FF dvalue_interp 8 8 -
+FF dstate 16384 16384 -
+FF control.plain_sum 241 768 0 ad1c0000 vs ad464000
+FF dlog 768 768 -
+FF dxk 16384 16384 -
+FF ddecay 512 512 -
+FF dgate 512 512 -
+FF dkf 17408 17408 -
+FF dvg 16896 16896 -
+FF dproj_kf 34816 34816 -
+FF dproj_v 33792 33792 -
+FF dh 8192 8192 -
+SOURCE back.safetensors 1f50af58543736352c94c257d754cac6cd792c4494798636ad41b69bd76bbb86
+DEVICE LOSS 24
+EXACT installed 200704 200704 -
+EXACT upload.w 200704 200704 -
+EXACT upload.m 200704 200704 -
+EXACT upload.v 200704 200704 -
+EXACT upload.g 200704 200704 -
+EXACT previous.w 200704 200704 -
+EXACT previous.m 200704 200704 -
+EXACT previous.v 200704 200704 -
+EXACT output 8192 8192 -
+EXACT dx 8192 8192 -
+EXACT loss 1 1 -
+EXACT short_memory.value_interp 4 4 -
+EXACT short_memory.bandwidth_bias 4 4 -
+EXACT short_memory.bandwidth_scale 4 4 -
+EXACT short_memory.bandwidth_exponent 4 4 -
+EXACT short_memory.value_scale 4 4 -
+EXACT short_memory.proj_kf.weight 17408 17408 -
+EXACT short_memory.proj_v.weight 16896 16896 -
+EXACT short_memory.proj_out.weight 16384 16384 -
+EXACT long_memory.value_interp 4 4 -
+EXACT long_memory.bandwidth_bias 4 4 -
+EXACT long_memory.bandwidth_scale 4 4 -
+EXACT long_memory.bandwidth_exponent 4 4 -
+EXACT long_memory.value_scale 4 4 -
+EXACT long_memory.proj_kf.weight 17408 17408 -
+EXACT long_memory.proj_v.weight 16896 16896 -
+EXACT long_memory.proj_out.weight 16384 16384 -
+EXACT attention_norm.weight 128 128 -
+EXACT feed_forward.w1.weight 32768 32768 -
+EXACT feed_forward.w3.weight 32768 32768 -
+EXACT feed_forward.w2.weight 32768 32768 -
+EXACT ffn_norm.weight 128 128 -
+MATCH 24 3f1eddc4 199976 d459a463139595fc7f3e935a154122062a361916cb10998a1879e044784adde7
+STATE 24 97050bd19c52e1f5f5aa77b6399e978cab43540885fa9c55bafa90ed415b489d
+FILE result.safetensors 783782b1dfa73cdad00ce1f3c55dfb1c37295472a79e65f91ca0dc3846168a3c
+DONE LINKED 24
+EXIT 0
+LINKED 23 loss 0.6392078995704651 forward 115200 grad 199976 state 599928 sha ca1610f0ea743a4d21b0157ac08987b9c30aba2fc94d110386b48ccf4c0a87eb
+LINKED 24 loss 0.6205713748931885 forward 115200 grad 199976 state 599928 sha 783782b1dfa73cdad00ce1f3c55dfb1c37295472a79e65f91ca0dc3846168a3c
+PASS completed prefix 5 24 updates 20 last_sha256 783782b1dfa73cdad00ce1f3c55dfb1c37295472a79e65f91ca0dc3846168a3c
+CROSS 3 15 950785
+CROSS 4 15 950785
+CROSS 5 15 950785
+CROSS 6 15 950785
+CROSS 7 15 950785
+CROSS 8 15 950785
+CROSS 9 15 950785
+CROSS 10 15 950785
+CROSS 11 15 950785
+CROSS 12 15 950785
+CROSS 13 15 950785
+CROSS 14 15 950785
+CROSS 15 15 950785
+CROSS 16 15 950785
+CROSS 17 15 950785
+CROSS 18 15 950785
+CROSS 19 15 950785
+CROSS 20 15 950785
+CROSS 21 15 950785
+CROSS 22 15 950785
+CROSS 23 15 950785
+CROSS 24 15 950785
