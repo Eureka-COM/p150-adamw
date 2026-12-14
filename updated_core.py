@@ -14,7 +14,7 @@ from projection_bits import pack, refined_mac, unpack, weights
 
 
 @torch.no_grad()
-def run(rt, make, number, *, device_read=True, cache=None):
+def run(rt, make, number, *, device_read=True, cache=None, retain_scan=False):
     net, ctx, x = make(None)
     layer = net[0]
     data, _ = stack_study.batch(x, number)
@@ -35,7 +35,20 @@ def run(rt, make, number, *, device_read=True, cache=None):
     for name, v in parts.items():
         require(name, v.squeeze(1), torch.nn.functional.linear(gold, names[name]))
     cores = []
-    for mem in layer.memories():
+    memories = list(layer.memories())
+    if retain_scan:
+        from scan_link import forward
+
+        if (
+            rt.tp != 1
+            or cache is None
+            or [m.scope for m in memories] != ["short", "long"]
+        ):
+            raise ValueError("one-chip scan layout")
+        x = torch.cat([parts[m.scope + ".proj_kf"] for m in memories], dim=1)
+        window = forward(rt, x)
+        print("WINDOW FORWARD", digest(x), flush=True)
+    for index, mem in enumerate(memories):
         kf, vg = (
             parts[mem.scope + "." + suffix].squeeze(1)
             for suffix in ("proj_kf", "proj_v")
@@ -45,14 +58,33 @@ def run(rt, make, number, *, device_read=True, cache=None):
             if mem.scope in cache:
                 raise ValueError("duplicate scope")
             fields = cache[mem.scope] = {}
+        scan_state = (
+            tt.slice(
+                window.state,
+                [0, 4 * index, 0, 0],
+                [1, 4 * (index + 1), 64, 32],
+                [1] * 4,
+            )
+            if retain_scan
+            else None
+        )
         cores.append(
             rt.chips(
-                memory(rt, mem, ctx, kf, vg, device_read=device_read, cache=fields)
+                memory(
+                    rt,
+                    mem,
+                    ctx,
+                    kf,
+                    vg,
+                    device_read=device_read,
+                    cache=fields,
+                    scan_state=scan_state,
+                )
             )
         )
     combined = torch.cat(cores, 1)
     print("UPDATED_CORE", number, digest(combined), flush=True)
-    return combined
+    return (combined, window) if retain_scan else combined
 
 
 if __name__ == "__main__":

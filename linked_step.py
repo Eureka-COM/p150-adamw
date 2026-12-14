@@ -33,13 +33,15 @@ def run(rt, n, previous, folder):
     make = factory_for(state[0])
     print("BEGIN LINKED", n, flush=True)
     cache = {}
-    cores = memory(rt, make, n, cache=cache)
+    cores, window = memory(rt, make, n, cache=cache, retain_scan=True)
     resident = combine(rt, cache)
+    # Retain the original device tensor rather than the reconstructed pair.
+    resident["state"] = window.state
     fields = validate(rt, resident, capture(n, factory=make), "produce")
     save(folder / "forward.safetensors", dict(cores=cores, **fields))
     first = front(rt, n, make, cores=cores, resident=resident)
     save(folder / "front.safetensors", first)
-    backward(rt, n, make, first, folder, resident=resident)
+    backward(rt, n, make, first, folder, resident=resident, window=window)
     update(
         rt,
         n,

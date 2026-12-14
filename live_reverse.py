@@ -30,7 +30,7 @@ def source(path):
     return load_file(path)
 
 
-def backward(rt, number, make, front, folder, *, resident=None):
+def backward(rt, number, make, front, folder, *, resident=None, window=None):
     tape = capture(number, factory=make)
     if resident is not None:
         from linked_memory import validate
@@ -40,6 +40,9 @@ def backward(rt, number, make, front, folder, *, resident=None):
             # Missing device lookups must fail rather than silently upload a CPU value.
             if key != "read":
                 del tape[key]
+    if window is not None:
+        # No projected CPU keys are available to reconstruct the forward scan.
+        del tape["kf"]
     op = Projection(rt, tape, resident=resident)
     dc = front["dcore"]
     require("dcore", dc, tape["dcore"])
@@ -56,7 +59,7 @@ def backward(rt, number, make, front, folder, *, resident=None):
             )
         },
     )
-    finish(rt, op, dq, dk, dv, gl, folder / "back.safetensors")
+    finish(rt, op, dq, dk, dv, gl, folder / "back.safetensors", window=window)
     print("DONE LIVE BACK", number, flush=True)
 
 
