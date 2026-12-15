@@ -1,5 +1,7 @@
 # p150a | AdamW
 
+[第105回　β₁境界と符号付きゼロの反例・修正候補](RESULT105.md) ・ [全384件の比較](boundary105.tsv)
+
 [AdamW 11　独立監査の結果](RESULT104.md) ・ [指摘と反証](AUDIT104.md) ・ [G3の比較位置とハッシュ](ranges104.tsv)
 
 [AdamW 02〜10　境界値13ケース・100更新と再開](RESULT103.md) ・ [差の記録](audit103.log) ・ [条件](BATCH103.md)
