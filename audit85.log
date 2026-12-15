@@ -1,0 +1,14 @@
+MONITOR 169 26 2331
+MOCK fast and slow 101 updates each, 6464 workers, 22826 tiles
+MOCK inputs fast and slow 101 gradient hashes each
+OLD_TT w 4941 mismatches
+OLD_TT m 0 mismatches
+OLD_TT v 70796 mismatches
+MATCH isolated 1 599928 99b9f9387256a20ea57797f8448dba526b33af505f5060ad708d5df18549bf6c
+MATCH chain 1 599928 7ca2f321abfb686a877aaf0c29160e04e7eadd3f340198d045d375ec240c35a5
+MATCH chain 2 599928 76e61033a72559e122a84d9f9bcc434af53169118fe4d1350fe04b812e433b7c
+MATCH chain 50 599928 76cd212c92aee05043538374c401b2d22a319fe0d9fe5022b3534e6eb94d33a8
+MATCH chain 100 599928 1d90aeeb21e64fdd3c2358cfcf45e8144da97792dfe671d0385d99c2059f4a5b
+ISOLATED w m v 199976 each, 599928 total
+CHAIN 100 steps, 6300 spans, 59992800 active, 9434400 positive zero padding
+CHAIN 22600 tiles, 90400 reads, 67800 writes, 45200 barriers
