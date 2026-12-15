@@ -1,0 +1,8 @@
+BATCH 1 kx 0 dout 0
+BATCH 2 kx 8192 dout 8192
+BATCH 3 kx 0 dout 0
+BATCH 4 kx 0 dout 0
+BATCH 5 kx 0 dout 0
+BATCH 6 kx 0 dout 0
+BATCH 7 kx 0 dout 0
+BATCH 8 kx 0 dout 0

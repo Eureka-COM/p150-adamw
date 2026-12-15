@@ -82,7 +82,10 @@ class Boundary(unittest.TestCase):
         self.assertIsNone(a.exceptional("A_eps_zero", 1, 1, "m"))
 
     def test_published(self):
+        from transcript106 import report
+
         raw = Path(__file__).with_name("boundary105.tsv").read_bytes()
+        report(raw, Path(__file__).with_name("audit105.log").read_text())
         self.assertEqual(
             Path(__file__).with_name("audit105.log").read_text().splitlines()[-1],
             "PASS " + sha(raw),

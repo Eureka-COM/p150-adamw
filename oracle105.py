@@ -49,7 +49,7 @@ def advance(previous, gradient, name, n, candidate):
         v = _fma(rn(g * g), variance, rn(v * beta))
         denom = rn(rn(_sqrt(v) * scale) + eps)
         if denom == 0:
-            ratio = math.nan if m == 0 else math.copysign(math.inf, m)
+            ratio = math.nan if math.isnan(m) or m == 0 else math.copysign(math.inf, m)
         else:
             ratio = rn(m / denom)
         w = _fma(ratio, step, rn(w * decay))

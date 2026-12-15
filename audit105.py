@@ -33,6 +33,9 @@ def verify_files(path, role, pins):
             pins["regression105.py"] == sha((HERE / "regression105.py").read_bytes()),
             "regression",
         )
+    from transcript106 import launch_events, trace105
+
+    launch_events((path / "launch.log").read_text(), role)
     log = (path / "launch.log").read_text().splitlines()
     require(
         log[0].split()[:3] == ["JOB", path.name, role] and log[-1] == "EXIT 0",
@@ -49,6 +52,7 @@ def verify_files(path, role, pins):
         require(sha((HERE.parent / name).read_bytes()) == pin, name)
     require(pins["raw.log"] + "  raw.log" in log, "log pin")
     raw = (path / "raw.log").read_text()
+    trace105(raw, role)
     require(
         "Traceback" not in raw
         and "| fatal" not in raw

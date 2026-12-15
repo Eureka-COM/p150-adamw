@@ -1,5 +1,7 @@
 # p150a | AdamW
 
+[第106回　独立監査とβ₁=0.25でのG3第2更新](RESULT106.md) ・ [反例と修正](REVIEW106.md) ・ [新規試験528件](challenge106.tsv)
+
 [第105回　β₁境界と符号付きゼロの反例・修正候補](RESULT105.md) ・ [全384件の比較](boundary105.tsv)
 
 [AdamW 11　独立監査の結果](RESULT104.md) ・ [指摘と反証](AUDIT104.md) ・ [G3の比較位置とハッシュ](ranges104.tsv)

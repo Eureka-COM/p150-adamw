@@ -1,0 +1,3 @@
+old diff w m v 1668 67865 0 245ae62fa9d65106c3e5b7f29ca18de7f965c66ce658e05c22b92449a22bae18
+candidate diff w m v 0 0 0 8c0714ef4f59512bb7735edaa91e1e8c29d7a8163bf057ec4650df49230a6dfd
+PASS independent CUDA and TT gradient bytes 799904
