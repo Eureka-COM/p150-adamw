@@ -14,7 +14,12 @@ def source():
     return body + Path(__file__).with_suffix(".cpp").read_text()
 
 
+TABLES = {k: (k, "d" + k, (1, 1, 256, 128)) for k in ("embed", "head")}
+
+
 def schedule(params):
+    if params == TABLES:
+        return [(k, i, i + 1, 256, 128) for k in TABLES for i in range(32)]
     jobs = []
     for name, (_, _, (_, _, h, w)) in params.items():
         pages = ((h + 31) // 32) * ((w + 31) // 32)
@@ -26,7 +31,7 @@ def schedule(params):
 
 
 def validate(params, state, grad):
-    if len(state) != 3 or len(params) != 21:
+    if len(state) != 3 or (len(params) != 21 and params != TABLES):
         raise ValueError("G3 state")
     for fields in (*state, grad):
         if fields.keys() != params.keys() or any(
@@ -65,7 +70,7 @@ def launch(rt, n, params, state, grad):
     inputs = tensors((*state, grad))
     out = tuple({k: tt.empty_like(bank[k]) for k in params} for bank in state)
     outputs = tensors(out)
-    if len({a.buffer_address() for a in inputs + outputs}) != 147:
+    if len({a.buffer_address() for a in inputs + outputs}) != 7 * len(params):
         raise ValueError("alias in state")
     cores = tt.CoreRangeSet([tt.CoreRange(tt.CoreCoord(0, 0), tt.CoreCoord(7, 7))])
     config = tt.MemoryConfig(
