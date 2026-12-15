@@ -93,12 +93,30 @@ def g3():
         tiled66.source, stream99.PIN = old, original
 
 
+def verify_transfer(key, step, actual, expected):
+    if expected is None:
+        require(actual is None, "unexpected grad")
+        print("TRANSFER", step, key, "NONE")
+        return
+    import torch
+
+    require(
+        actual.dtype == torch.float32
+        and tuple(actual.shape) == (1, 1, batch.words(key) // 32, 32),
+        "layout",
+    )
+    data = actual.detach().cpu().contiguous().numpy().tobytes()
+    require(data == expected, f"readback {key} {step}")
+    print("TRANSFER", step, key, sha(data))
+
+
 def stress(seed, mode):
     import torch
 
     from batch103 import KEYS, options, record, tensor
 
-    require(sha(special103.source().encode()) == WRITER, "writer")
+    writer = special103.source()
+    require(sha(writer.encode()) == WRITER, "writer")
     directory = Path(mode)
     directory.mkdir()
     for k in KEYS:
@@ -132,6 +150,8 @@ def stress(seed, mode):
             params = {
                 k: torch.nn.Parameter(tensor(weights(seed, k)).cuda()) for k in KEYS
             }
+            for k, p in params.items():
+                verify_transfer(k, 0, p, weights(seed, k))
             opt = torch.optim.AdamW(
                 [{"params": [v], **options(k)} for k, v in params.items()]
             )
@@ -139,6 +159,7 @@ def stress(seed, mode):
                 for k, v in params.items():
                     g = sample(seed, k, n)
                     v.grad = tensor(g).cuda() if g is not None else None
+                    verify_transfer(k, n, v.grad, g)
                 opt.step()
                 torch.cuda.synchronize()
                 state = {}
@@ -192,11 +213,20 @@ def stress(seed, mode):
                     )
                     for k in KEYS
                 }
+                for k in KEYS:
+                    verify_transfer(k, 0, tt.to_torch(state[k][0]), weights(seed, k))
                 for n in range(1, 5):
                     grads = {
                         k: upload(g) if (g := sample(seed, k, n)) is not None else None
                         for k in KEYS
                     }
+                    for k, g in grads.items():
+                        verify_transfer(
+                            k,
+                            n,
+                            tt.to_torch(g) if g is not None else None,
+                            sample(seed, k, n),
+                        )
                     count = sum(
                         batch.words(k) // 1024
                         for k, g in grads.items()
@@ -204,7 +234,7 @@ def stress(seed, mode):
                     )
                     cores = [tt.CoreCoord(i % 8, i // 8) for i in range(count)]
                     state = batch.launch(
-                        tt, dev, buf, cores, state, steps, grads, special103.source()
+                        tt, dev, buf, cores, state, steps, grads, writer
                     )
                     record(
                         out,
