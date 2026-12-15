@@ -1,0 +1,37 @@
+{
+  "zero102-cuda-110748": {
+    "ZERO102.md": "875abe9c56e19de46fc8daedba0c20f01613edaad03fd8b2ab963c0cd4c06f44",
+    "code.sha256": "e1bd37caff9f744d1760ab9ef34da006f9e0b0309c99936ab03fe5dac9c54148",
+    "cuda/1.bin": "fb09b14f562ab94d985ca66e1667a8a77b2e94f4d4122526944c4dac96e53a7f",
+    "cuda/2.bin": "a6eee144f0cadfce5c4c440cc76d34d889d0767cc053c4fbcc2545818019a22e",
+    "cuda/3.bin": "2e6104c3795a402bbe5e212c90d1c88cd08d87800c3d734ba1314dc9251f847e",
+    "cuda/4.bin": "2c83446ad73db030a030e7203ada50b3dc7e5db3e914508f508f936952460713",
+    "freeze": "f7439ffa2e1fa9890cd44662aaabf292a483158ab6a11e142221d77d7e2c9d8b",
+    "launch.log": "3aceabc00acf434c01e97dbe007c54a6b39c514195c4e1078ca95f093beef3d5",
+    "monitor.csv": "acbc256b42f1c91a5fe87bc6f8bf6eb375359749dda043ad7366ce6b375479bf",
+    "raw.log": "15cda04561a8d49b703f047ca93789bfc0340dd18b9025c04634d9057ab18e28",
+    "zero102.py": "b14219c1d920c5fe658e86467698ef7410651d91158c600239f16b610b6129f1"
+  },
+  "zero102-simulate-110716": {
+    "ZERO102.md": "875abe9c56e19de46fc8daedba0c20f01613edaad03fd8b2ab963c0cd4c06f44",
+    "code.sha256": "e1bd37caff9f744d1760ab9ef34da006f9e0b0309c99936ab03fe5dac9c54148",
+    "freeze": "f7439ffa2e1fa9890cd44662aaabf292a483158ab6a11e142221d77d7e2c9d8b",
+    "generated/fabric/asic_to_fabric_node_mapping_rank_1_of_1.yaml": "14fad065ac0f0483b22c47e83cf11404f58684f4692cb9d85f0138dd3462213c",
+    "generated/fabric/intermesh_port_assignment_rank_1_of_1.yaml": "c53352de3078a7152d0c9cb5dd14d00bb687066f36725ef89d44dee61e06cc11",
+    "generated/fabric/physical_chip_mesh_coordinate_mapping_1_of_1.yaml": "6cc26f0d060f88d475152a8c01314facaf40165c8cf9426bfb38fa6bcaa2e13a",
+    "generated/inspector/kernels.yaml": "9d71d45b2042f669fa4751e6d1d12c0dceee82b05925d4ab9f4874e236403662",
+    "generated/inspector/mesh_devices_log.yaml": "03115273d425004f6ae2721190d992c322655c8894d080721916d76c519e7336",
+    "generated/inspector/mesh_workloads_log.yaml": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "generated/inspector/programs_log.yaml": "eb89f532823d28535ea8ad6f6f17be819a53dd861e13b8f154891c7de20120ea",
+    "generated/inspector/startup.yaml": "0d3fd615298c176654415852b1ffbd27b1715bacf62c790970443298dce4256b",
+    "generated/watcher/kernel_elf_paths.txt": "34b87b3a28c3909554aa39f4fa1ed13942219457e0d6e5b09278863871a0414d",
+    "generated/watcher/kernel_names.txt": "0efd6d59206c37c4e6c1e552a44ccf7fb28fd9b3a99d150a664e05e5bf4f5bfd",
+    "launch.log": "c831ee0f4ad972e17e9269856f4ae28183bb63c9d6aadedd2bc094fc39067a19",
+    "raw.log": "709a4d9e9db0c54716630b93529fe1ce324b1c6ad994227a346f53bd78c6e2bd",
+    "simulate/1.bin": "fb09b14f562ab94d985ca66e1667a8a77b2e94f4d4122526944c4dac96e53a7f",
+    "simulate/2.bin": "a6eee144f0cadfce5c4c440cc76d34d889d0767cc053c4fbcc2545818019a22e",
+    "simulate/3.bin": "2e6104c3795a402bbe5e212c90d1c88cd08d87800c3d734ba1314dc9251f847e",
+    "simulate/4.bin": "2c83446ad73db030a030e7203ada50b3dc7e5db3e914508f508f936952460713",
+    "zero102.py": "b14219c1d920c5fe658e86467698ef7410651d91158c600239f16b610b6129f1"
+  }
+}
