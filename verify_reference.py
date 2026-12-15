@@ -3,8 +3,8 @@
 Needs only Python 3.10+ (standard library). No GPU, PyTorch, or Tenstorrent software.
 
 It rebuilds every input of the 106th challenge from its fixed seed, runs the
-integer-based FP32 model of AdamW (integer106.py), and compares SHA-256 of every
-1,024-word slice with challenge106.tsv:
+integer-based FP32 model of AdamW (evidence/integer106.py), and compares SHA-256
+of every 1,024-word slice with evidence/challenge106.tsv:
   shared_sha256 = what PyTorch CUDA and the TT candidate kernel both produced
   old_sha256    = what the previous TT kernel produced
 """
@@ -16,9 +16,12 @@ import struct
 import sys
 from pathlib import Path
 
-import integer106 as fp
-
 HERE = Path(__file__).resolve().parent
+EVIDENCE = HERE / "evidence"
+sys.path.insert(0, str(EVIDENCE))
+
+import integer106 as fp  # noqa: E402
+
 SEED = 211853908564901833022619119318472744556  # exact106.SEED
 SIZE = 1024
 
@@ -26,7 +29,7 @@ SIZE = 1024
 def load_challenge():
     # Execute only the constants and vector() from challenge106.py, so the
     # generator is the exact code used in the recorded run.
-    tree = ast.parse((HERE / "challenge106.py").read_text(encoding="utf-8"))
+    tree = ast.parse((EVIDENCE / "challenge106.py").read_text(encoding="utf-8"))
     keep = [
         node
         for node in tree.body
@@ -42,7 +45,7 @@ def load_challenge():
     return space
 
 
-def main(table=HERE / "challenge106.tsv"):
+def main(table=EVIDENCE / "challenge106.tsv"):
     c = load_challenge()
     expected = {}
     with open(table, newline="", encoding="utf-8") as f:

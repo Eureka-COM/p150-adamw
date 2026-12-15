@@ -20,12 +20,12 @@ class VerifyReference(unittest.TestCase):
         return code, out.getvalue()
 
     def test_recorded_table_passes(self):
-        code, out = self.run_quiet(HERE / "challenge106.tsv")
+        code, out = self.run_quiet(HERE / "evidence" / "challenge106.tsv")
         self.assertEqual(code, 0)
         self.assertIn("words 540,672  mismatched 0", out)
 
     def test_one_changed_hash_fails(self):
-        lines = (HERE / "challenge106.tsv").read_text(encoding="utf-8").splitlines(True)
+        lines = (HERE / "evidence" / "challenge106.tsv").read_text(encoding="utf-8").splitlines(True)
         cells = lines[200].split("\t")
         cells[-1] = ("0" if cells[-1][0] != "0" else "1") + cells[-1][1:]
         lines[200] = "\t".join(cells)

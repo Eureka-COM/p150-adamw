@@ -31,7 +31,7 @@ Tenstorrent Blackhole（p150a）の上で AdamW の重み更新を実行し、Py
 |---|---|
 | Tenstorrent 側 | ttsim 1.18.0（Blackhole 1チップ）、tt-metal `eb803bb1529b` |
 | 正解の計算 | RTX 5090、PyTorch 2.14.1+cu130、CUDA 13.0 |
-| 第三の検算 | Python の整数だけで FP32 の丸めを再現した別実装（[integer106.py](integer106.py)） |
+| 第三の検算 | Python の整数だけで FP32 の丸めを再現した別実装（[integer106.py](evidence/integer106.py)） |
 | 数値の形式 | FP32 のみ |
 
 検証は次の3段階です。
@@ -52,7 +52,7 @@ Tenstorrent Blackhole（p150a）の上で AdamW の重み更新を実行し、Py
 | 実際の勾配を使った8回の更新 | 4,799,424語 | 全一致 |
 | 極端な値（最大の有限値どうしの差など） | 61,440語 | 全一致 |
 
-G3 の設定はバッチ1・長さ64・幅128・4ヘッド、学習率0.0005、β₁=0.25、β₂=0.99、ε=10⁻⁶、重み減衰0.01 です。詳しい条件と数え方は[第107回の結果](RESULT107.md)にあります。
+G3 の設定はバッチ1・長さ64・幅128・4ヘッド、学習率0.0005、β₁=0.25、β₂=0.99、ε=10⁻⁶、重み減衰0.01 です。詳しい条件と数え方は[第107回の結果](evidence/RESULT107.md)にあります。
 
 ### 途中で見つけて直した不一致
 
@@ -60,15 +60,22 @@ G3 の設定はバッチ1・長さ64・幅128・4ヘッド、学習率0.0005、�
 
 - 最小の例：β₁=0、勾配が1のあと2⁻³⁰。CUDA は2回目の一次モーメントに2⁻³⁰を残しますが、旧版は0になりました。
 - 原因：補間の計算を常に同じ端点から始めていたため、桁落ちで小さな値が消えていました。
-- 直し方：β₁ に応じて、近い方の端点から補間するようにしました。詳しくは[第105回の結果](RESULT105.md)にあります。
+- 直し方：β₁ に応じて、近い方の端点から補間するようにしました。詳しくは[第105回の結果](evidence/RESULT105.md)にあります。
 
 ### 独立した監査
 
-別の担当者6名が読み取り専用で結果の原本を調べ直しました。集計の数え違いと、改ざんした記録を通してしまう検査の穴を見つけ、直しています。内容は[監査の記録](REVIEW106.md)にあります。担当者は同じ作業環境のAIエージェントで、第三者機関による認証ではありません。
+別の担当者6名が読み取り専用で結果の原本を調べ直しました。集計の数え違いと、改ざんした記録を通してしまう検査の穴を見つけ、直しています。内容は[監査の記録](evidence/REVIEW106.md)にあります。担当者は同じ作業環境のAIエージェントで、第三者機関による認証ではありません。
 
 ## 手元で確かめる
 
-GPU や Tenstorrent のソフトウェアがなくても、Python 3.10 以上だけで次の確認ができます。
+確認は2種類あります。どちらも Python 3.10 以上の標準ライブラリだけで動き、GPU や Tenstorrent のソフトウェアは要りません。
+
+| 確認 | 分かること | 必要なもの |
+|---|---|---|
+| 計算の確認 | 記録した結果が、独立に書いた正しい丸めの計算と一致する | このリポジトリだけ |
+| 原本の確認 | シミュレーターと CUDA の出力そのものが1語ずつ一致する | リリースの数値原本（圧縮して約165MB） |
+
+### 計算の確認
 
 ```sh
 git clone https://github.com/Eureka-COM/p150-adamw.git
@@ -76,18 +83,45 @@ cd p150-adamw
 python3 -B verify_reference.py
 ```
 
-44条件の入力を決まった乱数の種から作り直し、整数だけの別実装で4回ずつ更新します。各1,024語のハッシュを、記録表 [challenge106.tsv](challenge106.tsv) にある CUDA とシミュレーターの共通の結果と照合します。10秒ほどで終わります。
+44条件の入力を決まった乱数の種から作り直し、整数だけの別実装で4回ずつ更新します。各1,024語のハッシュを、記録表 [challenge106.tsv](evidence/challenge106.tsv) にある CUDA とシミュレーターの共通の結果と照合します。10秒ほどで終わります。
 
 ```text
 cases 44  slices 528  words 540,672  mismatched 0
 PASS
 ```
 
-この確認で分かるのは、記録表の値が「独立に書いた正しい丸めの計算」と一致していることです。CUDA やシミュレーターを再実行するわけではありません。検査自体の確認として、記録を1か所でも書き換えると失敗する試験と、カーネルのハッシュの試験も入れています。
+記録を1か所でも書き換えると失敗すること、カーネルのハッシュが合うことも、試験で確かめられます。
 
 ```sh
 python3 -B -m unittest -v test_verify_reference
 ```
+
+### 原本の確認
+
+[リリース `evidence-v1`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v1) にある数値原本を展開して照合します。原本は第105〜107回の比較に使った37ファイルです。第103・104回に保存した CUDA の基準2本も含みます。
+
+```sh
+curl -LO https://github.com/Eureka-COM/p150-adamw/releases/download/evidence-v1/p150-adamw-evidence-arrays.tar.gz
+tar -xzf p150-adamw-evidence-arrays.tar.gz
+python3 -B verify_raw.py p150-adamw-evidence-arrays
+```
+
+まず全ファイルのハッシュを、実行時に記録した一覧（[evidence/proof107.json](evidence/proof107.json) など）と照合します。次に、シミュレーターの出力と CUDA の出力を FP32 の1語ずつ比べます。ゼロの符号や NaN のビット列も区別します。
+
+```text
+OK   105 boundary cases, candidate kernel: 393,216 words
+OK   105 boundary cases, old kernel differs (negative control): 393,216 words
+OK   106 challenge cases: 540,672 words
+OK   107 G3 two updates, 174 slices: 1,632,578 words
+OK   107 G3 eight updates from real gradients: 4,799,424 words
+OK   107 resumed updates 51-100: 153,600 words
+OK   107 extreme values: 61,440 words
+PASS
+```
+
+2行目は対照の試験です。直す前のカーネルの出力が CUDA と食い違うことを確かめ、比較の仕組みが差を見逃さないことを示します。
+
+どちらの確認も保存した出力を照合するものです。CUDA やシミュレーターでの計算をやり直すわけではありません。
 
 ## 対象外と未確認
 
@@ -95,21 +129,22 @@ python3 -B -m unittest -v test_verify_reference
 - 複数チップ：4枚に分けて計算したときの一致は確かめていません。
 - ほかの設定：FP32 以外の精度、試していない形状や係数、ほかのオプティマイザーは対象外です。
 - 任意の入力：試した入力での一致であり、すべての入力での一致を数学的に保証するものではありません。極端な値では CUDA もこのカーネルも NaN や無限大を返し、両者はそこまで一致します。
-- ほかのリポジトリが必要な再現：モデルを使う試験の再実行には非公開の関連リポジトリと、Git に入れていない数値の原本（数百MB）が必要です。
+- 計算のやり直し：CUDA やシミュレーターでの再実行には非公開の関連リポジトリと、GPU・シミュレーターの環境が必要です。
 
 ## ファイルの案内
 
-| ファイル | 内容 |
-|---|---|
-| [adamw_kernel.cpp](adamw_kernel.cpp) | 検証を通したカーネル（SHA-256 `5e231eb2…`） |
-| [verify_reference.py](verify_reference.py) | 単独で動く確認の入口 |
-| [integer106.py](integer106.py) | 整数だけで FP32 の AdamW を計算する別実装 |
-| [RESULT107.md](RESULT107.md) | 最終回の結果と再現の手順 |
-| [RESULT105.md](RESULT105.md) | 不一致の発見と修正 |
-| [REVIEW106.md](REVIEW106.md) | 独立した監査の記録 |
-| [HISTORY.md](HISTORY.md) | 第2回から第107回までの記録 |
+```
+p150-adamw/
+├─ README.md               … この説明
+├─ adamw_kernel.cpp        … 検証を通したカーネル
+├─ verify_reference.py     … 計算の確認
+├─ verify_raw.py           … 原本の確認
+├─ evidence/               … 第105〜107回の証跡（一覧は evidence/README.md）
+├─ HISTORY.md              … 第2回からの記録と、外したファイルの置き場所
+└─ LICENSE ほか            … ライセンスと第三者の許諾文
+```
 
-名前の数字は検証の回の番号です（例：`audit107.py` は第107回の検査コード）。多くのスクリプトは途中の回の試験用で、非公開の関連リポジトリを読み込みます。
+第104回までの試験コードとログは、直す前のカーネルでの記録なので、最新版から外しました。タグ [`history-before-cleanup`](https://github.com/Eureka-COM/p150-adamw/tree/history-before-cleanup) で、外す前の全ファイルを見られます。
 
 ## English summary
 
@@ -117,7 +152,11 @@ A bit-exact AdamW update kernel for Tenstorrent Blackhole (p150a). [adamw_kernel
 
 On the ttsim functional simulator (1 chip, FP32), every result word matched PyTorch's `torch.optim.AdamW` (`foreach=False`, `fused=False`) on an RTX 5090. This covers 44 unseen edge-case configurations (540,672 words), two training steps of a small Memory Mosaics-style model (1,632,578 words), and checkpoint resume in a separate process. Results on real p150a hardware, performance, and multi-chip runs are not yet verified.
 
-Run `python3 -B verify_reference.py` (Python 3.10+, standard library only). It regenerates the 44 cases from their fixed seed, replays them with an independent integer reference, and checks every recorded hash in [challenge106.tsv](challenge106.tsv).
+Run `python3 -B verify_reference.py` (Python 3.10+, standard library only). It regenerates the 44 cases from their fixed seed, replays them with an independent integer reference, and checks every recorded hash in [challenge106.tsv](evidence/challenge106.tsv).
+
+To check the raw outputs themselves, download `p150-adamw-evidence-arrays.tar.gz` (about 165 MB compressed) from the [`evidence-v1` release](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v1) and run `python3 -B verify_raw.py p150-adamw-evidence-arrays`. It verifies the SHA-256 of all 37 array files and compares simulator and CUDA outputs word by word.
+
+Rounds 2-104 used an earlier kernel and were removed from `main`; the tag [`history-before-cleanup`](https://github.com/Eureka-COM/p150-adamw/tree/history-before-cleanup) keeps them.
 
 ## ライセンス
 
