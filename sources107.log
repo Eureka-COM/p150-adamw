@@ -1,0 +1,7 @@
+INVENTORY 672 {'logs': 1, 'model': 21, 'p150-adamw': 170, 'p150-kernels': 31, 'p150-oss-compat': 3, 'p150-pytorch': 446}
+LOADED 140 {'model': 6, 'p150-adamw': 21, 'p150-kernels': 2, 'p150-oss-compat': 3, 'p150-pytorch': 107, 'worker': 1}
+PRIOR_MANIFEST 17 included 14 unlisted 126
+PIN p150-pytorch/fresh100.py 30007111f42eabf179ade0a0a45d3df0bddcfcb6252b159471c7254a85af905e
+PIN p150-pytorch/train67.py 05fbc7c729fb69e5f985594b362b82bedf8ee73b8116a97f45d2a6dbf20d4393
+PIN p150-pytorch/train66.py 5c7c2933bf8c0473d6b0fa69e1b18f8c9f9a0cbf2864f749e45abb44f0ec8269
+PIN model/bh_mosaic/models/mosaic_block_tt.py a4e458e397aa311fe703dceff764cc39e1b015e73cc6626f6189883773078682
