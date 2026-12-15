@@ -1,5 +1,7 @@
 # p150a | AdamW
 
+[AdamW 11　独立監査の結果](RESULT104.md) ・ [指摘と反証](AUDIT104.md) ・ [G3の比較位置とハッシュ](ranges104.tsv)
+
 [AdamW 02〜10　境界値13ケース・100更新と再開](RESULT103.md) ・ [差の記録](audit103.log) ・ [条件](BATCH103.md)
 
 [AdamW 01　ゼロ勾配とモーメントの減衰](RESULT102.md) ・ [252件の照合表](zero102.tsv) ・ [事前条件](ZERO102.md)
