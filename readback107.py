@@ -115,8 +115,10 @@ def modules():
     model = Path(os.environ["MODEL"]).resolve()
     paths = {}
     for mod in tuple(sys.modules.values()):
-        name = getattr(mod, "__file__", None)
-        if not name:
+        # PyTorch namespaces can advertise synthetic relative names such as
+        # _ops.py. Project files have absolute origins in this launcher.
+        name = vars(mod).get("__file__") if hasattr(mod, "__dict__") else None
+        if not isinstance(name, str) or not Path(name).is_absolute():
             continue
         path = Path(name).resolve()
         if path.is_relative_to(base):
