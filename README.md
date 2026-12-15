@@ -1,5 +1,7 @@
 # p150a | AdamW
 
+[Apache-2.0](LICENSE)（自作コード） ・ [第三者のライセンス](THIRD_PARTY.md)
+
 **SIM完了（2026-12-15）**　Blackhole ttsim 1チップ・FP32でのAdamW開発を完了し、対象版を保守に移した。実機での最終認定は待機中。
 
 - [第107回の完了記録](RESULT107.md)　G3先頭1層の2更新は標準PyTorch CUDAと1,632,578語一致。初回と第2更新を別プロセスで再計算し、受け渡す全599,928語が同一であることを確認した。
@@ -94,4 +96,6 @@ p150a実機の到着後に、同じ固定入力・状態と比較表で回帰を
 
 ## ライセンス
 
-新規コードは非公開で外部へのライセンス付与なし。第三者のコードには各原著作権表示と許諾条件を適用する。[出典と同梱の許諾文](THIRD_PARTY.md)を参照。
+このリポジトリの自作コードには [Apache License, Version 2.0](LICENSE)（`Apache-2.0`）を適用する。第三者に由来するコード、係数、同梱物には元の著作権表示とライセンスが適用される。[出典・変更点・許諾文](THIRD_PARTY.md) と [Mojolearn の NOTICE](mojolearn-NOTICE) を参照。
+
+Original code in this repository is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material retains its respective license and copyright notices. See [THIRD_PARTY.md](THIRD_PARTY.md).
