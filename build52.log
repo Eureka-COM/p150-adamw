@@ -1,0 +1,15 @@
+eb803bb1529b5a9dfd9f7cf116ff4f8ad39f9b8b
+riscv-tt-elf-g++ (tenstorrent/sfpi:8.5.0[1139]) 16.2.0
+c4c5610e3d9c7055767bd92719b1202c8c2051dceb0d2ebf0eeb45627b747311  $JOBS_DIR/g352-build-000100/adam52.cpp
+1bc05af9dbf90eabd73ec1f2fa2c4cd2139b92940a6582ee8397a773be2d50f8  kernel_includes.hpp
+   text	   data	    bss	    dec	    hex	filename
+   5340	     24	      1	   5365	   14f5	brisck.o
+00000934 00000acc T kernel_main()
+1de307213c99011eea5090544a23fad0344976146af84ae44b085268a99e41ff  brisck.o
+2e6c4c64f8f43ca8174da69393083d7392554ee18fe019da98f6e2c59cff6727  $HOME/.cache/tt-metal-cache/220704126839417558/firmware/brisc/brisc_weakened.elf
+8cac9e6c179afca973b522f9aec98225b94c5b9037c5d520d548c56791a5fdf4  $HOME/blackhole-p150/tt-metal/runtime/hw/toolchain/blackhole/kernel_brisc.ld
+   text	   data	    bss	    dec	    hex	filename
+   5308	     24	      4	   5336	   14d8	brisc.elf
+000057fc 00000ab0 T kernel_main()
+9b3a39edf306ce39127743864972520a315d6edfa72d0dd9489cebde05d1f229  brisc.elf
+EXIT 0

@@ -14,7 +14,7 @@ INPUT_SHA = "4ad724e3bac6a58ad1adb3112d0314402ffcd7cc9b3847b3939253050471c41d"
 SHAPE = (1, 1, 448, 448)
 
 
-def run(path, out, *, integer=False):
+def run(path, out, *, integer=False, fused=False):
     if (
         not os.environ.get("TT_METAL_SIMULATOR", "").endswith("/libttsim_bh.so")
         or os.environ.get("CUDA_VISIBLE_DEVICES") != ""
@@ -85,7 +85,12 @@ def run(path, out, *, integer=False):
                 upload(np.zeros(N, "<f4")),
             )
             for n, g in enumerate(inputs[1:], 1):
-                state = order(n, state, upload(g), scalar, mac, sqrt, div)
+                if fused:
+                    from adam52 import integer_update
+
+                    state = integer_update(tt, device, n, state, upload(g))
+                else:
+                    state = order(n, state, upload(g), scalar, mac, sqrt, div)
                 # Keep all three device tensors for the next update. The readback
                 # below is used only by the offline auditor.
                 raw = b"".join(host(t) for t in state)
@@ -110,6 +115,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path)
     parser.add_argument("out", type=Path)
-    parser.add_argument("--integer-root", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--integer-root", action="store_true")
+    modes.add_argument("--integer-update", action="store_true")
     args = parser.parse_args()
-    run(args.inputs, args.out, integer=args.integer_root)
+    run(args.inputs, args.out, integer=args.integer_root, fused=args.integer_update)

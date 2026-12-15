@@ -1,0 +1,4 @@
+eb803bb1529b5a9dfd9f7cf116ff4f8ad39f9b8b
+PASS descriptors 49 cores 196 pages 16 args 16384 scratch bytes per core
+NO DEVICE synthetic addresses and DRAM accessor metadata
+EXIT 0

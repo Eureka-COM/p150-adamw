@@ -3,7 +3,11 @@
 set -euo pipefail
 case "$#" in
     0) mode=refined ;;
-    1) [[ $1 == --integer-root ]] || exit 2; mode=integer ;;
+    1) case "$1" in
+        --integer-root) mode=integer ;;
+        --integer-update) mode=integer-update ;;
+        *) exit 2 ;;
+       esac ;;
     *) exit 2 ;;
 esac
 here=$(cd "$(dirname "$0")";pwd)
@@ -20,7 +24,7 @@ cd "$features/../generated/stability-146O631e"
 dest=$(mktemp -d "$features/logs/chain47-XXXXXXXX")
 echo "$dest"
 printf '%s\n' "$mode" > "$dest/root.txt"
-sha256sum "$dest/root.txt" "$here"/sqrt51.{cpp,py} "$here"/{chain47,archive47,envelope47,order46}.py "$here/run_chain47.sh" "$features"/p150-kernels/{edge_refine,fp32_refine}.py "$input" > "$dest/code.sha256"
+sha256sum "$dest/root.txt" "$here"/{sqrt51,adam52}.{cpp,py} "$here"/{chain47,archive47,envelope47,order46}.py "$here/run_chain47.sh" "$features"/p150-kernels/{edge_refine,fp32_refine}.py "$input" > "$dest/code.sha256"
 set +e
 nice -n 12 timeout 7200 python3 tools/bh_dev.py run -t 1chip --cwd "$dest" -- python -B -u "$here/chain47.py" "$input" "$dest" "$@" 2>&1 | tee "$dest/raw.log"
 rc=("${PIPESTATUS[@]}")

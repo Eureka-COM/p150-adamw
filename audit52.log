@@ -1,0 +1,10 @@
+VERIFIED shared source CUDA and BRISC f08b2bd8f599a31dc77dd0b8c79af9be77b0efcd5e2dc60c03f9592b0f3fe4db
+VERIFIED controls 4255104 triples 17020416 operations
+MATCH 1 0bfee2e17960b8a94b8aff3c81ac545a5576815331392d7d3af97d0b1546c041
+MATCH 50 24a59e94d96de2d5a27b370bf62241550047ac289e65f8c6aed01132d6157e35
+MATCH 71 f06630d052056074bb057d583fef7e18dee92bee5a99d28c4de7e642fc398810
+MATCH 100 28680be1d800803d58ec3b8e4165bb978a71315dc80368e960191e2f3c8b2eee
+PASS CUDA 100 updates 700 arrays 81628900 FP32 words
+PASS replay digest cross-check 100 gradients and 300 optimizer states
+TT binary and source checked only
+EXIT 0
