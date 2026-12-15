@@ -37,7 +37,12 @@ SPLIT = 50
 def options(key):
     lr, b1, b2, eps, wd = ALT.get(key, BASE)
     return {
-        "lr": lr, "betas": (b1, b2), "eps": eps, "weight_decay": wd, "foreach": False, "fused": False
+        "lr": lr,
+        "betas": (b1, b2),
+        "eps": eps,
+        "weight_decay": wd,
+        "foreach": False,
+        "fused": False,
     }
 
 
@@ -175,8 +180,7 @@ def cuda(folder):
                 time.sleep(0.025)
 
 
-def launch(tt, device, buf, cores, state, steps, grads):
-    import tiled66
+def launch(tt, device, buf, cores, state, steps, grads, writer):
 
     active = [k for k in grads if grads[k] is not None]
     output = dict(state)
@@ -215,7 +219,7 @@ def launch(tt, device, buf, cores, state, steps, grads):
     )
     ranges = tt.CoreRangeSet([tt.CoreRange(c, c) for c in cores])
     kd = tt.KernelDescriptor(
-        kernel_source=tiled66.source(),
+        kernel_source=writer,
         source_type=tt.KernelDescriptor.SourceType.SOURCE_CODE,
         core_ranges=ranges,
         compile_time_args=[2, 4096],
@@ -226,7 +230,7 @@ def launch(tt, device, buf, cores, state, steps, grads):
     return output
 
 
-def simulate(folder):
+def simulate(folder, extended=False):
     import tiled66
     from device85 import validate
     from pages85 import PIN
@@ -235,12 +239,18 @@ def simulate(folder):
     import ttnn as tt
 
     require(sha(tiled66.source().encode()) == PIN, "kernel")
+    if extended:
+        import special103
+
+        writer = special103.source()
+    else:
+        writer = tiled66.source()
     sim = Path(os.environ["TT_METAL_SIMULATOR"]).resolve()
     require(sha(sim.read_bytes()) == SIM, "simulator")
     device = tt.open_device(device_id=0)
     try:
         require(str(sim) in Path("/proc/self/maps").read_text(), "mapping")
-        print("MAPPED", os.getpid(), sim.name, SIM, PIN)
+        print("MAPPED", os.getpid(), sim.name, SIM, sha(writer.encode()))
 
         def upload(raw):
             return tt.from_torch(
@@ -302,7 +312,7 @@ def simulate(folder):
                         words(k) // 1024 for k, g in grads.items() if g is not None
                     )
                     cores = [tt.CoreCoord(i % 8, i // 8) for i in range(workers)]
-                    state = launch(tt, device, buf, cores, state, steps, grads)
+                    state = launch(tt, device, buf, cores, state, steps, grads, writer)
                     cpu = {k: tuple(tt.to_torch(t) for t in state[k]) for k in keys}
                     record(out, n, keys, steps, cpu)
                     if run == "chain" and n == SPLIT:
@@ -318,7 +328,9 @@ def simulate(folder):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("mode", choices=["simulate", "cuda"])
-    mode = p.parse_args().mode
+    p.add_argument("--extended", action="store_true")
+    args = p.parse_args()
+    mode = args.mode
     folder = Path(mode)
     folder.mkdir()
     for key in (*KEYS, "long"):
@@ -333,5 +345,9 @@ if __name__ == "__main__":
                 )
             ),
         )
-    (simulate if mode == "simulate" else cuda)(folder)
+    if mode == "simulate":
+        simulate(folder, args.extended)
+    else:
+        require(not args.extended, "TT only")
+        cuda(folder)
     print("DONE", mode)
