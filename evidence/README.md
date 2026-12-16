@@ -26,7 +26,8 @@
 - 事前に決めた条件：実行する前に、試験の内容と合格の基準を固定した記録です。
 - 結果の表：比べた位置、語数、ハッシュを1行ずつ並べた表です。
 - 照合の記録：検査コードを保存した出力に当てて得た結果です。
-- 原本のハッシュ：実行で保存した各ファイルの SHA-256 です。第108回の数値原本（13ファイル）は[リリース `evidence-v2`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v2)、第105〜107回の数値原本（37ファイル）は[リリース `evidence-v1`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v1)にあり、どちらも [verify_raw.py](../verify_raw.py) で照合できます。
+- 原本のハッシュ：実行で保存した各ファイルの SHA-256 です。第108回の数値原本（23ファイル）は[リリース `evidence-v2`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v2)、第105〜107回の数値原本（37ファイル）は[リリース `evidence-v1`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v1)にあり、どちらも [verify_raw.py](../verify_raw.py) で照合できます。
+- 履歴用ファイル：`evidence/adam52.cpp`・`evidence/tiled66.*` は第105回より前の履歴用です。現行カーネル [adamw_kernel.cpp](../adamw_kernel.cpp) の実行には [adamw_launcher.py](../adamw_launcher.py)（20語引数必須）を使用してください。
 
 ## 実行の確かさを示す記録
 

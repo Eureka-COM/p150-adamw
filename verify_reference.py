@@ -116,6 +116,28 @@ def verify_challenge108(table=EVIDENCE / "challenge108.tsv"):
     return mismatched
 
 
+def _int_step_constants(a, b, n, lr, eps, wd):
+    import struct
+
+    def bits(v):
+        return struct.unpack("<I", struct.pack("<f", v))[0]
+
+    t = float(n)
+    mix = bits(1 - a)
+    complement = fp.fma(mix ^ fp.SIGN, fp.ONE, fp.ONE)
+    bc2_sqrt = (1 - b**t) ** 0.5
+    return (
+        mix,
+        complement,
+        bits(1 - b),
+        bits(b),
+        bits(1.0 / bc2_sqrt),
+        bits(eps),
+        bits(1 - wd * lr),
+        bits(-lr / (1 - a**t)),
+    )
+
+
 def verify_nasty108(table=EVIDENCE / "nasty108.tsv"):
     expected = {}
     with open(table, newline="", encoding="utf-8") as f:
@@ -125,7 +147,7 @@ def verify_nasty108(table=EVIDENCE / "nasty108.tsv"):
     cross_neg_diffs = 0
     for key in nasty108.LABELS:
         lr, beta1, beta2, eps, wd, start, _ = nasty108.CASES[key]
-        st_s = st_f = b"".join(nasty108.vector(nasty108.SEED, key, 0))
+        st_s = st_f = st_int = b"".join(nasty108.vector(nasty108.SEED, key, 0))
         step = fp.step_f32(start)
         for u in range(1, nasty108.STEPS + 1):
             step = fp.next_step(step)
@@ -134,14 +156,20 @@ def verify_nasty108(table=EVIDENCE / "nasty108.tsv"):
             cfg_f = fp.constants(beta1, beta2, step, lr=lr, eps=eps, wd=wd, mode="foreach")
             st_s = fp.advance(st_s, grad, cfg_s, True, mode="single")
             st_f = fp.advance(st_f, grad, cfg_f, True, mode="foreach")
+            if key == "cross_2p24":
+                cfg_int = _int_step_constants(beta1, beta2, start + u, lr, eps, wd)
+                st_int = fp.advance(st_int, grad, cfg_int, True, mode="single")
             for j, field in enumerate("wmv"):
                 part = slice(j * 4 * SIZE, (j + 1) * 4 * SIZE)
                 row = expected[key, u, field]
                 hs = hashlib.sha256(st_s[part]).hexdigest()
                 hf = hashlib.sha256(st_f[part]).hexdigest()
                 ok = hs == row["single_sha256"] and hf == row["foreach_sha256"]
-                if key == "cross_2p24" and hs != row["int_step_single_sha256"]:
-                    cross_neg_diffs += 1
+                if key == "cross_2p24":
+                    hi = hashlib.sha256(st_int[part]).hexdigest()
+                    ok = ok and hi == row["int_step_single_sha256"]
+                    if hs != hi:
+                        cross_neg_diffs += 1
                 checked += 1
                 mismatched += not ok
                 if not ok:

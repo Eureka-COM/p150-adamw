@@ -13,7 +13,8 @@ Tenstorrent Blackhole（p150a）の上で AdamW の重み更新を実行し、Py
 | 単体更新（1チップ ttsim）：PyTorch CUDA 既定経路（`foreach=True, fused=False`）とのビット一致（未見種を含む） | 確認済み |
 | 単体更新（1チップ ttsim）：PyTorch CUDA `single` 経路（`foreach=False, fused=False`）とのビット一致（未見種を含む） | 確認済み |
 | 単体更新：更新回数 `2²⁴ = 16,777,216` を跨ぐ FP32 ステップ飽和（`cross_2p24`）の一致（両経路） | 確認済み |
-| G3 モデルの通し学習・別プロセス再開（1チップ ttsim） | **`single` 経路のみ確認済み**（`foreach` 経路は未確認） |
+| G3 21パラメータ実勾配8更新（64コア・226ページ）・別プロセス再開（1チップ ttsim、新版 `81e13e51…`） | **`foreach`・`single` 両経路で確認済み** |
+| G3 モデルの順伝播・逆伝播込み通し2更新（1チップ ttsim、第107回） | **旧版 `5e231eb2…` の `single` 経路のみ確認済み**（新版・`foreach` 未実施） |
 | `fused=True` 経路 | 対象外（理由は「対象外と未確認」参照） |
 | p150a 実機での一致と速度 | 実機の到着待ち |
 | 4枚に分けたときの一致 | 未確認 |
@@ -23,7 +24,7 @@ Tenstorrent Blackhole（p150a）の上で AdamW の重み更新を実行し、Py
 [adamw_kernel.cpp](adamw_kernel.cpp) が、検証を通したカーネルの本体（SHA-256 `81e13e51…`）です。1つのソースを、Tenstorrent のデータ移動コア向けと CUDA 向けの両方でコンパイルします。
 
 - 浮動小数点を使わない：加算・乗算・割り算・平方根を、すべて整数の操作で FP32 の丸めどおりに計算します。機器ごとの演算器の差が結果に出ません。
-- 2つの PyTorch 計算経路を切り替える：ランタイム引数 `mode` で `PATH_SINGLE = 0`（`foreach=False, fused=False`）と `PATH_FOREACH = 1`（`foreach=True, fused=False`、CUDA 既定）を切り替えます。
+- 2つの PyTorch 計算経路を切り替える：ランタイム引数は **20語が必須**（19語のままの旧ランチャーは後方互換なし）で、20語目の `mode` で `PATH_SINGLE = 0`（`foreach=False, fused=False`）と `PATH_FOREACH = 1`（`foreach=True, fused=False`、CUDA 既定）を切り替えます。呼び出しには公式ランチャー [adamw_launcher.py](adamw_launcher.py) を使用してください（`evidence/adam52.cpp`・`evidence/tiled66.*` は修正前の履歴用です）。
   - `single`：`√v` にホストで計算した逆数 `f32(1 / √(1 - β₂^t))` を掛けます。
   - `foreach`：`√v` を `f32(√(1 - β₂^t))` で IEEE 正確除算します。
 - 係数はホストで計算する：学習率・β₁・β₂・ε・重み減衰と更新回数から、バイアス補正を含む7つの FP32 定数と `mode` をホストで作って渡します。
@@ -57,12 +58,16 @@ Tenstorrent Blackhole（p150a）の上で AdamW の重み更新を実行し、Py
 | 意地悪36条件×12更新（既知種、`cross_2p24` 含む、第108回） | `single` | 1,327,104語 | 全一致 |
 | 初めて使う44条件×4更新（第108回、`foreach` 追加） | `foreach`（CUDA 既定） | 540,672語 | 全一致 |
 | 初めて使う44条件×4更新（第106・108回、NaN・無限大を含む） | `single` | 540,672語 | 全一致 |
-| 境界条件32ケース（β₁=0、ゼロの符号など、第105回） | `single` | 393,216語 | 全一致 |
-| G3 モデルの2回の更新（勾配・重み・両モーメント、第107回） | `single` | 1,632,578語 | 全一致 |
-| シミュレーターへ転送した直後の入力と状態の読み戻し（第107回） | `single` | 1,232,624語 | 全一致 |
-| 別プロセスで再開した後半50回の更新（第107回） | `single` | 153,600語 | 全一致 |
-| 実際の勾配を使った8回の更新（第107回） | `single` | 4,799,424語 | 全一致 |
-| 極端な値（最大の有限値どうしの差など、第107回） | `single` | 61,440語 | 全一致 |
+| G3 21パラメータ実勾配8更新（64コア・226ページ、第108回） | `foreach`（CUDA 既定） | 4,799,424語 | 全一致 |
+| G3 21パラメータ実勾配8更新（64コア・226ページ、第108回） | `single` | 4,799,424語 | 全一致 |
+| 別プロセスで再開した後半50回の更新（第108回） | `foreach`（CUDA 既定） | 153,600語 | 全一致 |
+| 別プロセスで再開した後半50回の更新（第108回） | `single` | 153,600語 | 全一致 |
+| 境界条件32ケース（β₁=0、ゼロの符号など、第105回、旧版 `5e231eb2…`） | `single` | 393,216語 | 全一致 |
+| G3 モデルの順伝播・逆伝播込み2回の更新（第107回、旧版 `5e231eb2…`） | `single` | 1,632,578語 | 全一致 |
+| シミュレーターへ転送した直後の入力と状態の読み戻し（第107回、旧版 `5e231eb2…`） | `single` | 1,232,624語 | 全一致 |
+| 別プロセスで再開した後半50回の更新（第107回、旧版 `5e231eb2…`） | `single` | 153,600語 | 全一致 |
+| 実際の勾配を使った8回の更新（第107回、旧版 `5e231eb2…`） | `single` | 4,799,424語 | 全一致 |
+| 極端な値（最大の有限値どうしの差など、第107回、旧版 `5e231eb2…`） | `single` | 61,440語 | 全一致 |
 
 第108回の詳しい条件・対照（`single` vs `foreach` で75,582語差、`cross_2p24` の整数ステップ vs FP32 ステップで197語差）・原本の SHA-256 は [第108回の結果](evidence/RESULT108.md) と [proof108.json](evidence/proof108.json) にあります。G3 の設定（バッチ1・長さ64・幅128・4ヘッド、lr=0.0005、β₁=0.25、β₂=0.99、ε=10⁻⁶、wd=0.01）と数え方は [第107回の結果](evidence/RESULT107.md) にあります。
 
@@ -82,7 +87,7 @@ Tenstorrent Blackhole（p150a）の上で AdamW の重み更新を実行し、Py
 | 確認 | 分かること | 必要なもの |
 |---|---|---|
 | 計算の確認 | 第106回・第108回の記録（`single` と `foreach`、`cross_2p24` を含む）が、独立した整数実装と一致する | このリポジトリだけ |
-| 原本の確認 | 第105〜107回（`single` 経路、旧版 `5e231eb2…`）のシミュレーターと CUDA の生出力が1語ずつ一致する | リリースの数値原本（圧縮して約165MB） |
+| 原本の確認 | 第105〜108回のシミュレーターと CUDA の生出力が1語ずつ一致する | リリースの数値原本（`evidence-v2`・`evidence-v1`） |
 
 ### 計算の確認
 
@@ -102,7 +107,7 @@ unseen108 cases 36  slices 1296  words 1,327,104 (x2 paths)  mismatched 0
 PASS
 ```
 
-記録を1か所でも書き換えると失敗すること、カーネルと台帳のハッシュが合うことも、試験で確かめられます。
+対象表（`challenge106.tsv`・`challenge108.tsv`・`nasty108.tsv`・`unseen108.tsv`）のハッシュや第108回原本ファイルの改ざんを検出できること、カーネル・ランチャー・台帳のハッシュが合うことも、試験で確かめられます。
 
 ```sh
 python3 -B -m unittest -v test_verify_reference
@@ -110,7 +115,7 @@ python3 -B -m unittest -v test_verify_reference
 
 ### 原本の確認（第105〜108回）
 
-第108回の数値原本（`foreach`・`single` 両経路および未見種、13ファイル、圧縮約42MB）は[リリース `evidence-v2`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v2)から展開して照合できます。
+第108回の数値原本（`foreach`・`single` 両経路、未見種・G3 8更新・別プロセス再開を含む全23ファイル）は[リリース `evidence-v2`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v2)から展開して照合できます。
 
 ```sh
 curl -LO https://github.com/Eureka-COM/p150-adamw/releases/download/evidence-v2/p150-adamw-evidence-round108.tar.gz
@@ -132,9 +137,9 @@ python3 -B verify_raw.py p150-adamw-evidence-arrays
 
 ## 対象外と未確認
 
-- **`fused=True` 経路**：対象外です。PyTorch `2.14.1+cu130` の CUDA `fused` 経路はバイアス補正に IEEE 正確丸めではない CUDA 固有の `__nv_powf`（最大 2 ULP 仕様）を使い、標準の `β₂ = 0.999` でも `t = 102` で倍精度 `pow` と 8 ULP、`β₂ = 0.99` でも `t = 22` でずれます（200万点実測で 4,112 点不一致）。ビット完全再現には NVIDIA プロプライエタリな `libdevice` の多項式係数・ハードウェア命令 `MUFU.RCP` および `nvcc` の暗黙 FMA 縮約への依存が避けられず、Apache-2.0 公開と版互換性の観点から対象外としています（詳細は [RESULT108.md](evidence/RESULT108.md)）。
+- **`fused=True` 経路**：対象外です。`fused` の重み減衰・更新式自体は既存の整数 FP32 演算で再現できますが、バイアス補正の `1 - powf(β, t)` に IEEE 正確丸めではない CUDA 固有の `__nv_powf`（CUDA 13.0 仕様の最大誤差 **4 ULP**、NVIDIA プロプライエタリな `libdevice` 実装に依存）を使い、標準の `β₂ = 0.999` でも `t = 102` で倍精度 `pow` と 8 ULP、`β₂ = 0.99` でも `t = 22` でずれます（ランダム200万点実測で 4,112 点不一致）。CUDA 版に依存せずホスト側で `__nv_powf` の値を再現することが困難であり、プロプライエタリ実装の係数を Apache-2.0 で公開することも避けるため対象外としています（詳細は [RESULT108.md](evidence/RESULT108.md)）。
 - **PyTorch の版依存**：確認対象は PyTorch `2.14.1+cu130`（CUDA `13.0`）です。別バージョンでは各経路の内部演算順が変わる可能性があります。
-- **`foreach` 経路でのモデル通し学習・別プロセス再開**：第108回の `foreach` 検証は単体更新（意地悪36条件×2種・第106回44条件）までです。G3 モデル通し学習と別プロセス再開は `single` 経路でのみ確認しています。
+- **G3 モデルの順伝播・逆伝播込み通し2更新**：第107回で旧版カーネル（`5e231eb2…`）の `single` 経路でのみ確認しています。新版カーネル（`81e13e51…`）では、G3 21パラメータ実勾配8更新（64コア・226ページ）と別プロセス再開を `foreach`・`single` 両経路で確認済みです。
 - **実機**：p150a 実機での一致と速度は、まだ測っていません。シミュレーターは処理時間を再現しないため、速度は評価していません。
 - **複数チップ**：4枚に分けて計算したときの一致は確かめていません。
 - **ほかの設定**：FP32 以外の精度、`amsgrad=True`、`maximize=True`、`capturable=True`、`differentiable=True`、GradScaler 併用、ほかのオプティマイザーは対象外です。
@@ -146,7 +151,8 @@ python3 -B verify_raw.py p150-adamw-evidence-arrays
 ```
 p150-adamw/
 ├─ README.md               … この説明
-├─ adamw_kernel.cpp        … 検証を通したカーネル（single / foreach 対応）
+├─ adamw_kernel.cpp        … 検証を通したカーネル（single / foreach 対応、20語引数必須）
+├─ adamw_launcher.py       … TT-Metal 向け公式ホストランチャー（20語引数・FP32ステップ飽和）
 ├─ verify_reference.py     … 計算の確認（第106回・第108回）
 ├─ verify_raw.py           … 原本の確認（第105〜108回）
 ├─ evidence/               … 第105〜108回の証跡（一覧は evidence/README.md）
@@ -164,13 +170,13 @@ On the ttsim 1.18.0 functional simulator (1 chip, FP32), every output word match
 - **`foreach=True, fused=False`** (PyTorch CUDA default, runtime `mode=1`): divides `sqrt(v)` by `f32(sqrt(1 - beta2**t))`.
 - **`foreach=False, fused=False`** (`single`, runtime `mode=0`): multiplies `sqrt(v)` by `f32(1 / sqrt(1 - beta2**t))`.
 
-Host step tracking matches PyTorch's FP32 `state["step"] += 1` counter, which saturates at `2**24 = 16,777,216` (verified across the `cross_2p24` boundary). Isolated update verification covers both `foreach` and `single` across 36 adversarial edge cases over 12 updates on both the original seed and a fresh unseen seed (1,327,104 words per seed and path) and 44 unseen cases over 4 updates on both paths (540,672 words each). End-to-end training of the small Memory Mosaics-style model (G3, 1,632,578 words) and separate-process checkpoint resume are verified on `single` only (not yet run on `foreach`).
+Host step tracking matches PyTorch's FP32 `state["step"] += 1` counter, which saturates at `2**24 = 16,777,216` (verified across the `cross_2p24` boundary). Use [adamw_launcher.py](adamw_launcher.py) to invoke `adamw_kernel.cpp` with the mandatory 20-word runtime argument vector (`evidence/adam52.cpp` and `evidence/tiled66.*` are legacy pre-fix history). Both `foreach` and `single` are verified on the certified kernel (`81e13e51…`) across 36 adversarial edge cases over 12 updates on both the original and fresh unseen seeds (1,327,104 words each), 44 challenge cases over 4 updates (540,672 words each), 8 real-gradient G3 21-parameter updates across 64 cores / 226 pages (4,799,424 words each), and 100-step separate-process checkpoint resume (153,600 resumed words each). The full G3 forward+backward+update 2-step trace (1,632,578 words) was run in Round 107 on the previous kernel (`5e231eb2…`, `single` path).
 
-**Out of scope:** `fused=True` is explicitly excluded. PyTorch's CUDA fused kernel computes `1 - powf(beta, step)` via CUDA's non-IEEE `__nv_powf` (up to 2 ULP error; differs from double-precision `pow` starting at `t=22` for `beta2=0.99` and `t=102` for `beta2=0.999`, 4,112 mismatches out of 2,000,000 random pairs) and relies on proprietary `libdevice` / `MUFU.RCP` internals and implicit `nvcc` FMA contraction on weight decay. Results on real p150a hardware, performance, and multi-chip runs are also not yet verified.
+**Out of scope:** `fused=True` is explicitly excluded. While the fused update arithmetic itself can be reproduced with our integer FP32 primitives, PyTorch's CUDA fused kernel computes `1 - powf(beta, step)` via CUDA's non-IEEE `__nv_powf` (up to 4 ULP error per CUDA 13.0 Programming Guide; differs from double-precision `pow` starting at `t=22` for `beta2=0.99` and `t=102` for `beta2=0.999`, 4,112 mismatches out of 2,000,000 random pairs) whose exact values depend on proprietary NVIDIA `libdevice` internals and CUDA version. Results on real p150a hardware, performance, and multi-chip runs are also not yet verified.
 
 Run `python3 -B verify_reference.py` (Python 3.10+, standard library only) to regenerate the Round 106 (44 cases) and Round 108 (36 adversarial cases) inputs from fixed seeds, replay both `single` and `foreach` with the independent integer reference, and verify every slice SHA-256 against [challenge106.tsv](evidence/challenge106.tsv), [challenge108.tsv](evidence/challenge108.tsv), [nasty108.tsv](evidence/nasty108.tsv), and [unseen108.tsv](evidence/unseen108.tsv). Run `python3 -B -m unittest -v test_verify_reference` to check tamper detection and manifest hashes.
 
-To check the Round 108 (`single` and `foreach`, including the unseen seed; 13 files, about 42 MB compressed) raw outputs directly, download `p150-adamw-evidence-round108.tar.gz` from the [`evidence-v2` release](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v2) and run `python3 -B verify_raw.py p150-adamw-evidence-round108`. Round 105-107 (`single` path; 37 files, about 158 MB compressed) raw outputs remain available in [`evidence-v1`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v1) (`python3 -B verify_raw.py p150-adamw-evidence-arrays`).
+To check the Round 108 (`single` and `foreach`, including unseen seed, G3 8-step 64-core updates, and separate-process resume; 23 files) raw outputs directly, download `p150-adamw-evidence-round108.tar.gz` from the [`evidence-v2` release](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v2) and run `python3 -B verify_raw.py p150-adamw-evidence-round108`. Round 105-107 (`single` path; 37 files, about 158 MB compressed) raw outputs remain available in [`evidence-v1`](https://github.com/Eureka-COM/p150-adamw/releases/tag/evidence-v1) (`python3 -B verify_raw.py p150-adamw-evidence-arrays`).
 
 Rounds 2-104 used an earlier kernel and were removed from `main`; the tag [`history-before-cleanup`](https://github.com/Eureka-COM/p150-adamw/tree/history-before-cleanup) keeps them.
 

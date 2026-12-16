@@ -34,14 +34,21 @@ TT-Metalium の `runtime_args`（20語、80バイト）で `mode` を渡すこ�
 | 意地悪36条件×12更新（未見の新規種、`cross_2p24` 含む） | `foreach` | 1,327,104 | **0語** | **0語** | `87a095082c04781deb1e8ad6c7598c8f6b731f8fdb8a7cf5a6c0466bda7627f3` |
 | 第106回44条件×4更新 | `single` | 540,672 | **0語** | **0語** | `ac1a1249ffa96fafcb931a947ea29fbccbd6372c00c5c72c598f48467bfc42b3` |
 | 第106回44条件×4更新 | `foreach` | 540,672 | **0語** | **0語** | `5858ae9a719293f898a7225f15a042b820461db47beb3438d20a782c255721fc` |
+| G3 21パラメータ実勾配8更新（64コア・226ページ） | `single` | 4,799,424 | **0語** | — | `d626a65b237b099a89d9317ab0dd30bd1d6160a96983b896a1a99499d6da5a73` |
+| G3 21パラメータ実勾配8更新（64コア・226ページ） | `foreach` | 4,799,424 | **0語** | — | `3fdf38b943289bb5fce75b28befba88e7223966686abf0cee17b8300f95228c5` |
+| 別プロセス再開（step 50 → 51〜100、種 `20261216`） | `single` | 153,600 | **0語** | — | `da7f7897c804850884a7897e7815557fc87aeba8f6d35e6ebe38cb604e671e9a` |
+| 別プロセス再開（step 50 → 51〜100、種 `20261216`） | `foreach` | 153,600 | **0語** | — | `a537b9ff617c55c3971c0467438d555df187101ead3c2e7a8dd0907dd970e8c7` |
 
 - `challenge108.tsv` の `single_sha256` は、既存の [challenge106.tsv](challenge106.tsv) の `shared_sha256` と528スライスすべて一致しました（旧版との互換を確認）。
-- 結果の表は [nasty108.tsv](nasty108.tsv)、[unseen108.tsv](unseen108.tsv)、[challenge108.tsv](challenge108.tsv)、原本ファイルのハッシュ一覧は [proof108.json](proof108.json) に記録しました。
+- G3 21パラメータ8更新と別プロセス再開は、新公式ランチャー [adamw_launcher.py](../adamw_launcher.py)（20語ランタイム引数必須）を通じて新カーネル `81e13e51…` を ttsim 1.18.0 へ投入して実測しました。
+- 結果の表は [nasty108.tsv](nasty108.tsv)、[unseen108.tsv](unseen108.tsv)、[challenge108.tsv](challenge108.tsv)、原本ファイル23本のハッシュ一覧は [proof108.json](proof108.json) に記録しました。
 
 ### 対照（Negative Control）
 - 意地悪36条件（既知種）の `single` vs `foreach`：75,582語が不一致。
 - 意地悪36条件（未見の新規種）の `single` vs `foreach`：75,259語が不一致。
 - 第106回44条件の `single` vs `foreach`：4,098語が不一致。
+- G3 21パラメータ8更新の `single` vs `foreach`：47,756語が不一致。
+- 別プロセス再開（100更新）の `single` vs `foreach`：6,109語が不一致。
 - 整数ステップ数（旧ホスト方式）vs FP32 ステップ数（新ホスト方式）：`cross_2p24` の更新12で197語が不一致（[nasty108.tsv](nasty108.tsv) の `int_step_single_sha256` 列に記録）。
 
 ## 3. `fused=True` 経路の調査と対象外とした根拠
@@ -49,11 +56,11 @@ TT-Metalium の `runtime_args`（20語、80バイト）で `mode` を渡すこ�
 RTX 5090（PyTorch `2.14.1+cu130`、CUDA `13.0`）で `torch._fused_adamw_` のバイアス補正 `1 - powf(β, t)` を測定しました。
 
 - `torch._fused_adamw_` と `torch.pow`（FP32）は65条件すべてで完全一致し、同じ CUDA `__nv_powf` を使用しています。
-- 標準の倍精度計算 `f32(1 - f32(double(β) ** double(t)))` および glibc `libm powf` と比べた不一致点数：
+- 標準の倍精度計算 `f32(1 - f32(double(β) ** double(t)))` と比べた不一致点数（先頭4項目は glibc `libm powf` とも同数の不一致、ランダム200万点の glibc 比較は未測定）：
   - `β = 0.99`（t = 1〜20,000）：4点不一致（最初は `t = 22`）
   - `β = 0.999`（t = 1〜20,000）：76点不一致（最初は `t = 102`、`nasty108` の `start99` 更新3で 8 ULP 差）
   - `β = 0.9999`（t = 1〜20,000）：778点不一致（最初は `t = 175`）
   - `β = 1 - 2^-24`（t = 1〜2²⁴ 抽出 3,247点）：125点不一致（`start_big_b2near1` 更新10で 16 ULP 差）
-  - ランダム 2,000,000 点：4,112点不一致
-- `fused=True` は IEEE 正確丸めではない CUDA 固有の `__nv_powf`（最大 2 ULP 仕様、NVIDIA プロプライエタリな `libdevice` とハードウェア命令 `MUFU.RCP` に依存）および `nvcc` の暗黙の重み減衰 FMA 縮約に依存します。
-- プロプライエタリ実装の係数を Apache-2.0 の公開リポジトリに持ち込むことは適切ではなく、CUDA 版や GPU 世代による変化も避けられないため、`fused=True` はビット一致の対象外としました。
+  - ランダム 2,000,000 点（倍精度 `pow` 比較のみ）：4,112点不一致
+- `fused=True` の重み減衰・更新式自体は既存の整数 FP32 演算で再現できます（独立監査で `nasty-gpu-fused.bin` の432更新中430更新が倍精度 `pow` だけで全語一致、残る2更新も `β₂^t` を1 ULP 補正すると全語一致することを確認済み）。
+- 残る障壁は、ホスト側で CUDA 版非依存に再現できない `__nv_powf`（CUDA 13.0 仕様の最大誤差 **4 ULP**、NVIDIA プロプライエタリな `libdevice` 実装に依存）の値です。プロプライエタリ実装の係数を Apache-2.0 の公開リポジトリに持ち込むことは適切ではなく、CUDA 版による変化も避けられないため、`fused=True` はビット一致の対象外としました。

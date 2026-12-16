@@ -158,11 +158,31 @@ def verify_round_108(r108_dir, report):
         ("108 unseen108 single", "unseen-gpu-single.bin", "unseen-sim-single.bin", True),
         ("108 unseen108 foreach", "unseen-gpu-foreach.bin", "unseen-sim-foreach.bin", True),
         ("108 unseen108 single vs foreach differs (negative control)", "unseen-gpu-single.bin", "unseen-gpu-foreach.bin", False),
+        ("108 G3 8 updates (64 cores, 226 pages) single", "g3-8steps-gpu-single.bin", "g3-8steps-sim-single.bin", True),
+        ("108 G3 8 updates (64 cores, 226 pages) foreach", "g3-8steps-gpu-foreach.bin", "g3-8steps-sim-foreach.bin", True),
+        ("108 G3 8 updates single vs foreach differs (negative control)", "g3-8steps-gpu-single.bin", "g3-8steps-gpu-foreach.bin", False),
     ]
     for label, a_name, b_name, expect_equal in pairs:
         a, b = files[a_name], files[b_name]
         ok = (a == b) if expect_equal else (len(a) == len(b) and a != b)
         report.check(label, ok, words(len(a)))
+
+    # Separate-process resume (step 50 -> 51..100) for both single and foreach.
+    for mode in ("single", "foreach"):
+        chain = files[f"resume-100-gpu-{mode}.bin"]
+        step50 = files[f"resume-step50-sim-{mode}.bin"]
+        restart = files[f"resume-51to100-sim-{mode}.bin"]
+        ok = (
+            len(chain) == 100 * ROW
+            and step50[4:] == chain[49 * ROW : 50 * ROW]
+            and restart == chain[50 * ROW :]
+        )
+        report.check(f"108 resumed updates 51-100 ({mode})", ok, words(len(restart)))
+    report.check(
+        "108 resumed 100 updates single vs foreach differs (negative control)",
+        files["resume-100-gpu-single.bin"] != files["resume-100-gpu-foreach.bin"],
+        words(len(files["resume-100-gpu-single.bin"])),
+    )
 
 
 def main(root):

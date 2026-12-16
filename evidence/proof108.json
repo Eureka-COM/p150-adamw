@@ -10,12 +10,15 @@
   "kernel": {
     "file": "adamw_kernel.cpp",
     "sha256": "81e13e51fdc8a183ad1fb8e592b5a77c3770db14920f7800151cb51071993716",
-    "previous_v105_sha256": "5e231eb20e6af0be352478dc9185221c4a676c18c644272a7b958c3b7d74d11f"
+    "previous_v105_sha256": "5e231eb20e6af0be352478dc9185221c4a676c18c644272a7b958c3b7d74d11f",
+    "launcher": "adamw_launcher.py",
+    "launcher_sha256": "bb8608ae2624a426c2827b7b5315b2e18cbb202575103584449fec38bd059c0e"
   },
   "seeds": {
     "nasty108": "198352902024766231717758049466029669890",
     "challenge106": "211853908564901833022619119318472744556",
-    "unseen108": "92760224154334002928700236757381937201"
+    "unseen108": "92760224154334002928700236757381937201",
+    "resume108": "20261216"
   },
   "raw_arrays": {
     "nasty-gpu-single.bin": "0dbd0d0967bc46da6b12fc408ff5ee41eb2f3685faea466dbc9f588ff279a0fe",
@@ -30,7 +33,17 @@
     "unseen-gpu-single.bin": "1ac5bf272f8cc59a66cca99b2c094c846942cbcde6f7acff58103909cf9a0b53",
     "unseen-sim-single.bin": "1ac5bf272f8cc59a66cca99b2c094c846942cbcde6f7acff58103909cf9a0b53",
     "unseen-gpu-foreach.bin": "87a095082c04781deb1e8ad6c7598c8f6b731f8fdb8a7cf5a6c0466bda7627f3",
-    "unseen-sim-foreach.bin": "87a095082c04781deb1e8ad6c7598c8f6b731f8fdb8a7cf5a6c0466bda7627f3"
+    "unseen-sim-foreach.bin": "87a095082c04781deb1e8ad6c7598c8f6b731f8fdb8a7cf5a6c0466bda7627f3",
+    "g3-8steps-gpu-single.bin": "d626a65b237b099a89d9317ab0dd30bd1d6160a96983b896a1a99499d6da5a73",
+    "g3-8steps-sim-single.bin": "d626a65b237b099a89d9317ab0dd30bd1d6160a96983b896a1a99499d6da5a73",
+    "g3-8steps-gpu-foreach.bin": "3fdf38b943289bb5fce75b28befba88e7223966686abf0cee17b8300f95228c5",
+    "g3-8steps-sim-foreach.bin": "3fdf38b943289bb5fce75b28befba88e7223966686abf0cee17b8300f95228c5",
+    "resume-100-gpu-single.bin": "61b1b856b9415f019f971498bfdf44ceaf40cb5697b7c28873f3118e9341120e",
+    "resume-step50-sim-single.bin": "83584ac1d84e16f9e03f7e95a1e455710822637ec9fb2cefc270f44c92150057",
+    "resume-51to100-sim-single.bin": "da7f7897c804850884a7897e7815557fc87aeba8f6d35e6ebe38cb604e671e9a",
+    "resume-100-gpu-foreach.bin": "115651752da759958b842cdb197a9f7371b3755f57063730ae8d08c447e6e934",
+    "resume-step50-sim-foreach.bin": "8da366ab2cba2203cba6b2c312bfed88243b9a4357e76c68389dc9f597455b8f",
+    "resume-51to100-sim-foreach.bin": "a537b9ff617c55c3971c0467438d555df187101ead3c2e7a8dd0907dd970e8c7"
   },
   "tables": {
     "nasty108.tsv": "80017674d8abfd41aedc274ea493f9f6131fcd945874402624768842e42fce56",

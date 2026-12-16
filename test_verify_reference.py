@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import adamw_launcher
+import verify_raw
 import verify_reference
 
 HERE = Path(__file__).resolve().parent
@@ -74,6 +76,25 @@ class VerifyReference(unittest.TestCase):
         for name, digest in manifest["tables"].items():
             actual = hashlib.sha256((HERE / "evidence" / name).read_bytes()).hexdigest()
             self.assertEqual(actual, digest, name)
+
+    def test_launcher_20_word_args_and_mode_validation(self):
+        src = adamw_launcher.kernel_source(verify_sha256=True)
+        self.assertEqual(hashlib.sha256(src.encode("utf-8")).hexdigest(), CANDIDATE)
+        for mode, code in (("single", 0), ("foreach", 1)):
+            args = adamw_launcher.runtime_args([1, 2, 3, 4, 5, 6, 7], 8, 0, 1, 32, 32, 1, mode=mode)
+            self.assertEqual(len(args), 20)
+            self.assertEqual(args[19], code)
+        self.assertEqual(adamw_launcher.next_step(2**24), float(2**24))
+        with self.assertRaises(ValueError):
+            adamw_launcher.coefficients(1, mode="fused")
+
+    def test_verify_raw_rejects_tampered_round108_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "nasty-gpu-single.bin").write_bytes(b"\x00" * 16)
+            code, out = self.run_quiet(verify_raw.main, root)
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL hash nasty-gpu-single.bin", out)
 
 
 if __name__ == "__main__":
