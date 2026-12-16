@@ -40,9 +40,8 @@ SQ_FN uint32_t sqrt_bits(uint32_t x) {
     return (((biased >> 1) - 1u) << 23) + q;
 }
 
-// The build and TT launch both prepend the unchanged sqrt_bits from sqrt51.cpp.
-// Everything below through step52 is shared. Finite binary32 operands, RN-even.
-// Variant 103 handles nonfinite operands and canonicalizes NaNs.
+// Self-contained software IEEE-754 binary32 arithmetic (RN-even, nonfinite
+// handling, NaN canonicalization) and AdamW update shared by TT and CUDA.
 #ifdef __CUDACC__
 #define A52 __device__ __noinline__
 #else
@@ -158,7 +157,15 @@ A52 uint32_t divide(uint32_t x, uint32_t y) {
     return rounded(s, e, (uint64_t(q) << 38) | uint64_t(rem != 0));
 }
 
-struct Config { uint32_t mix, variance, decay_v, scale, eps, decay_w, rate; };
+enum PathMode : uint32_t {
+    PATH_SINGLE = 0,
+    PATH_FOREACH = 1,
+};
+
+struct Config {
+    uint32_t mix, variance, decay_v, scale, eps, decay_w, rate;
+    uint32_t mode;
+};
 struct State { uint32_t w, m, v; };
 
 A52 State step52(State a, uint32_t g, const Config& k) {
@@ -168,7 +175,11 @@ A52 State step52(State a, uint32_t g, const Config& k) {
         ? mac(delta, k.mix, a.m)
         : mac(delta ^ sign, mac(k.mix ^ sign, one, one), g);
     const uint32_t v = mac(mul(g, g), k.variance, mul(a.v, k.decay_v));
-    const uint32_t denom = mac(mul(sqrt_bits(v), k.scale), one, k.eps);
+    const uint32_t root = sqrt_bits(v);
+    const uint32_t scaled = (k.mode == PATH_FOREACH)
+        ? divide(root, k.scale)
+        : mul(root, k.scale);
+    const uint32_t denom = mac(scaled, one, k.eps);
     const uint32_t w = mac(divide(m, denom), k.rate, mul(a.w, k.decay_w));
     return {w, m, v};
 }
@@ -200,11 +211,15 @@ __global__ void apply66(const uint32_t *p, uint32_t *out, unsigned h, unsigned w
         out[i]=a.w; out[i+stride]=a.m; out[i+2*stride]=a.v;
     }
 }
+extern "C" int tiled_66_mode(const uint32_t *p, uint32_t *out, unsigned h, unsigned w,
+                             const uint32_t *k, uint32_t mode, cudaStream_t stream) {
+    unsigned count=((h+31)/32)*((w+31)/32);
+    apply66<<<count,128,0,stream>>>(p,out,h,w,{k[0],k[1],k[2],k[3],k[4],k[5],k[6],mode});
+    return int(cudaGetLastError());
+}
 extern "C" int tiled_66(const uint32_t *p, uint32_t *out, unsigned h, unsigned w,
                         const uint32_t *k, cudaStream_t stream) {
-    unsigned count=((h+31)/32)*((w+31)/32);
-    apply66<<<count,128,0,stream>>>(p,out,h,w,{k[0],k[1],k[2],k[3],k[4],k[5],k[6]});
-    return int(cudaGetLastError());
+    return tiled_66_mode(p,out,h,w,k,optim52::PATH_SINGLE,stream);
 }
 #else
 void kernel_main(){
@@ -214,7 +229,7 @@ void kernel_main(){
     const unsigned h=get_arg_val<uint32_t>(10), w=get_arg_val<uint32_t>(11);
     const optim52::Config cfg{get_arg_val<uint32_t>(12),get_arg_val<uint32_t>(13),
         get_arg_val<uint32_t>(14),get_arg_val<uint32_t>(15),get_arg_val<uint32_t>(16),
-        get_arg_val<uint32_t>(17),get_arg_val<uint32_t>(18)};
+        get_arg_val<uint32_t>(17),get_arg_val<uint32_t>(18),get_arg_val<uint32_t>(19)};
     auto p=reinterpret_cast<volatile tt_l1_ptr uint32_t*>(buf);
     for(unsigned page=start; page<stop; ++page){
         for(unsigned j=0; j<4; ++j){

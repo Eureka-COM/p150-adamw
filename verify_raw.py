@@ -1,12 +1,15 @@
-"""Check the bit-exact claims directly on the raw result arrays of rounds 105-107.
+"""Check the bit-exact claims directly on the raw result arrays (rounds 105-108).
 
-Needs only Python 3.10+ (standard library). Download and unpack the arrays from
-the GitHub release, then run:
+Needs only Python 3.10+ (standard library). Download and unpack an archive from
+the GitHub releases, then run:
 
+    # Rounds 105-107 (evidence-v1, single path, 37 files)
     python3 -B verify_raw.py path/to/p150-adamw-evidence-arrays
 
-Step 1 checks the SHA-256 of all 37 array files against the manifests in evidence/
-(proof105-107.json, plus the two CUDA references reused from rounds 103 and 104).
+    # Round 108 (evidence-v2, single & foreach + unseen seed, 13 files)
+    python3 -B verify_raw.py path/to/p150-adamw-evidence-round108
+
+Step 1 checks the SHA-256 of every array file against the manifests in evidence/.
 Step 2 compares Tenstorrent simulator outputs with PyTorch CUDA outputs word by
 word (FP32 bit patterns, including the sign of zero and NaN payloads).
 """
@@ -41,11 +44,8 @@ class Report:
         self.failed += not ok
 
 
-def main(root):
-    root = Path(root)
-    report = Report()
-
-    print("Step 1: file hashes")
+def verify_rounds_105_107(root, report):
+    print("Step 1 (rounds 105-107): file hashes")
     files = {}
     sources = [(s, f"proof{s}.json", None) for s in ("105", "106", "107")]
     # CUDA references reused by round 107, recorded in earlier rounds.
@@ -70,12 +70,12 @@ def main(root):
                 files[f"{run}/{name}"] = data
     print(f"{len(files)} files checked")
     if report.failed:
-        return 1
+        return
 
     def f(key):
         return files[key]
 
-    print("\nStep 2: simulator vs PyTorch CUDA")
+    print("\nStep 2 (rounds 105-107): simulator vs PyTorch CUDA")
     # 32 predeclared boundary cases (round 105).
     cuda = f("boundary105-gpu-195414/gpu/states.bin")
     tt = f("boundary105-simulate-195345/simulate/candidate.bin")
@@ -127,6 +127,68 @@ def main(root):
     cuda = f("replay107-gpu-205859/cuda/states.bin")
     tt = f("replay107-sim-205958/sim/candidate.bin")
     report.check("107 extreme values", cuda == tt, words(len(cuda)))
+
+
+def verify_round_108(r108_dir, report):
+    print("Step 1 (round 108): file hashes")
+    manifest = json.loads((EVIDENCE / "proof108.json").read_text(encoding="utf-8"))
+    files = {}
+    before_fail = report.failed
+    for name, digest in manifest["raw_arrays"].items():
+        path = r108_dir / name
+        data = path.read_bytes() if path.exists() else b""
+        ok = sha(data) == digest
+        if not ok:
+            print("FAIL hash", path.name)
+        report.failed += not ok
+        files[name] = data
+    print(f"{len(files)} files checked")
+    if report.failed != before_fail:
+        return
+
+    print("\nStep 2 (round 108): simulator vs PyTorch CUDA")
+    pairs = [
+        ("108 nasty108 single", "nasty-gpu-single.bin", "nasty-sim-single.bin", True),
+        ("108 nasty108 foreach", "nasty-gpu-foreach.bin", "nasty-sim-foreach.bin", True),
+        ("108 nasty108 single vs foreach differs (negative control)", "nasty-gpu-single.bin", "nasty-gpu-foreach.bin", False),
+        ("108 nasty108 single vs fused differs (negative control)", "nasty-gpu-single.bin", "nasty-gpu-fused.bin", False),
+        ("108 challenge108 single", "c106-gpu-single.bin", "c106-sim-single.bin", True),
+        ("108 challenge108 foreach", "c106-gpu-foreach.bin", "c106-sim-foreach.bin", True),
+        ("108 challenge108 single vs foreach differs (negative control)", "c106-gpu-single.bin", "c106-gpu-foreach.bin", False),
+        ("108 unseen108 single", "unseen-gpu-single.bin", "unseen-sim-single.bin", True),
+        ("108 unseen108 foreach", "unseen-gpu-foreach.bin", "unseen-sim-foreach.bin", True),
+        ("108 unseen108 single vs foreach differs (negative control)", "unseen-gpu-single.bin", "unseen-gpu-foreach.bin", False),
+    ]
+    for label, a_name, b_name, expect_equal in pairs:
+        a, b = files[a_name], files[b_name]
+        ok = (a == b) if expect_equal else (len(a) == len(b) and a != b)
+        report.check(label, ok, words(len(a)))
+
+
+def main(root):
+    root = Path(root)
+    report = Report()
+    ran = False
+
+    if (root / "series105").is_dir():
+        verify_rounds_105_107(root, report)
+        ran = True
+
+    r108_dir = None
+    if (root / "nasty-gpu-single.bin").is_file():
+        r108_dir = root
+    elif (root / "series108").is_dir():
+        r108_dir = root / "series108"
+
+    if r108_dir is not None:
+        if ran:
+            print()
+        verify_round_108(r108_dir, report)
+        ran = True
+
+    if not ran:
+        print(f"FAIL: no recognized evidence directory found under {root}")
+        return 1
 
     print("\nPASS" if report.failed == 0 else f"\nFAIL ({report.failed})")
     return 0 if report.failed == 0 else 1

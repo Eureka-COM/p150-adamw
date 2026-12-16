@@ -84,25 +84,41 @@ def sqrt(x):
     return pack(q, shift)
 
 
-def constants(a, b, n, lr=5e-4, eps=1e-6, wd=0.01):
+def step_f32(n):
+    """Convert a step value to binary32 (matching PyTorch float32 state['step'])."""
+    return struct.unpack("<f", struct.pack("<f", float(n)))[0]
+
+
+def next_step(step):
+    """Advance a binary32 step counter by 1.0f (saturates at 2**24)."""
+    return step_f32(step_f32(step) + 1.0)
+
+
+def constants(a, b, n, lr=5e-4, eps=1e-6, wd=0.01, mode="single"):
+    if mode not in ("single", "foreach"):
+        raise ValueError(f"unsupported mode: {mode}")
+
     def bits(v):
         return struct.unpack("<I", struct.pack("<f", v))[0]
 
+    t = step_f32(n)
     mix = bits(1 - a)
     complement = fma(mix ^ SIGN, ONE, ONE)
+    bc2_sqrt = (1 - b**t) ** 0.5
+    scale = bits(bc2_sqrt) if mode == "foreach" else bits(1.0 / bc2_sqrt)
     return (
         mix,
         complement,
         bits(1 - b),
         bits(b),
-        bits((1 - b**n) ** -0.5),
+        scale,
         bits(eps),
         bits(1 - wd * lr),
-        bits(-lr / (1 - a**n)),
+        bits(-lr / (1 - a**t)),
     )
 
 
-def step(w, m, v, g, cfg, variant):
+def step(w, m, v, g, cfg, variant, mode="single"):
     mix, other, var, b, scale, eps, decay, lr = cfg
     diff = fma(g, ONE, m ^ SIGN)
     if variant and mix >= 0x3F000000:
@@ -110,12 +126,14 @@ def step(w, m, v, g, cfg, variant):
     else:
         m = fma(diff, mix, m)
     v = fma(mul(g, g), var, mul(v, b))
-    denom = fma(mul(sqrt(v), scale), ONE, eps)
+    root = sqrt(v)
+    scaled = div(root, scale) if mode == "foreach" else mul(root, scale)
+    denom = fma(scaled, ONE, eps)
     w = fma(div(m, denom), lr, mul(w, decay))
     return w, m, v
 
 
-def advance(state, grad, config, variant=True):
+def advance(state, grad, config, variant=True, mode="single"):
     length = len(grad)
     if not length or length % 4 or len(state) != 3 * length:
         raise ValueError("shape")
@@ -124,6 +142,8 @@ def advance(state, grad, config, variant=True):
     for inputs in zip(
         *(struct.unpack(f"<{length // 4}I", x) for x in arrays), strict=True
     ):
-        for dest, value in zip(outputs, step(*inputs, config, variant), strict=True):
+        for dest, value in zip(
+            outputs, step(*inputs, config, variant, mode=mode), strict=True
+        ):
             dest.extend(value.to_bytes(4, "little"))
     return b"".join(outputs)

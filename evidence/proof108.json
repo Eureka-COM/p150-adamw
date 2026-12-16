@@ -1,0 +1,40 @@
+{
+  "round": 108,
+  "date_jst": "2026-12-16",
+  "pytorch": "2.14.1+cu130",
+  "pytorch_git": "5c4886908584029761b579af026dcfb627c84070",
+  "cuda": "13.0",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "ttsim_sha256": "e743906db23c1f94006aa4b1609117d268e07d576880f93e5b920cebedd6cee3",
+  "tt_metal_commit": "eb803bb1529b5a9dfd9f7cf116ff4f8ad39f9b8b",
+  "kernel": {
+    "file": "adamw_kernel.cpp",
+    "sha256": "81e13e51fdc8a183ad1fb8e592b5a77c3770db14920f7800151cb51071993716",
+    "previous_v105_sha256": "5e231eb20e6af0be352478dc9185221c4a676c18c644272a7b958c3b7d74d11f"
+  },
+  "seeds": {
+    "nasty108": "198352902024766231717758049466029669890",
+    "challenge106": "211853908564901833022619119318472744556",
+    "unseen108": "92760224154334002928700236757381937201"
+  },
+  "raw_arrays": {
+    "nasty-gpu-single.bin": "0dbd0d0967bc46da6b12fc408ff5ee41eb2f3685faea466dbc9f588ff279a0fe",
+    "nasty-sim-single.bin": "0dbd0d0967bc46da6b12fc408ff5ee41eb2f3685faea466dbc9f588ff279a0fe",
+    "nasty-gpu-foreach.bin": "6d74b2ed019d9433fc9f4e2b28238c1c652469442725cfb3264e99a9849f6dbd",
+    "nasty-sim-foreach.bin": "6d74b2ed019d9433fc9f4e2b28238c1c652469442725cfb3264e99a9849f6dbd",
+    "nasty-gpu-fused.bin": "bdced8558730b628cb7088cbfe23faa19f112196b65945930741b05e2f41ce6a",
+    "c106-gpu-single.bin": "ac1a1249ffa96fafcb931a947ea29fbccbd6372c00c5c72c598f48467bfc42b3",
+    "c106-sim-single.bin": "ac1a1249ffa96fafcb931a947ea29fbccbd6372c00c5c72c598f48467bfc42b3",
+    "c106-gpu-foreach.bin": "5858ae9a719293f898a7225f15a042b820461db47beb3438d20a782c255721fc",
+    "c106-sim-foreach.bin": "5858ae9a719293f898a7225f15a042b820461db47beb3438d20a782c255721fc",
+    "unseen-gpu-single.bin": "1ac5bf272f8cc59a66cca99b2c094c846942cbcde6f7acff58103909cf9a0b53",
+    "unseen-sim-single.bin": "1ac5bf272f8cc59a66cca99b2c094c846942cbcde6f7acff58103909cf9a0b53",
+    "unseen-gpu-foreach.bin": "87a095082c04781deb1e8ad6c7598c8f6b731f8fdb8a7cf5a6c0466bda7627f3",
+    "unseen-sim-foreach.bin": "87a095082c04781deb1e8ad6c7598c8f6b731f8fdb8a7cf5a6c0466bda7627f3"
+  },
+  "tables": {
+    "nasty108.tsv": "80017674d8abfd41aedc274ea493f9f6131fcd945874402624768842e42fce56",
+    "challenge108.tsv": "c56988b3b1b073a7f44d8c640d1aaad785f57e04cb57d8e3451afb775c028f10",
+    "unseen108.tsv": "142f960f81a7323cd41b4a5785cfe3b61d24f742c6aeaaa15a214ce541601db4"
+  }
+}
